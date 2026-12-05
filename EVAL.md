@@ -26,6 +26,28 @@ Total Score: 0/100
 
 ---
 
+## M2 Checkpoint (2026-12-05)
+
+| #  | Criterion | Status | Score | Weight | Evidence |
+|----|-----------|--------|-------|--------|----------|
+| G1 | Losslessness | FAIL | 0 | GATE | Order-0 SHA-256 matches on `val_combined.txt`, all 11 `data/edge_cases/`, and 5,000 Hypothesis fuzz cases (`tests/test_coder.py`, `results/m2_coder_check.json`); full M3/M4 test-split verification pending |
+| G2 | From-scratch rule | PASS | 0 | GATE | `grep -rnE ... urducomp/` returned 0 matches; no pretrained/compression libs |
+| G3 | Determinism | FAIL | 0 | GATE | `quantize_probs` deterministic; full M4 transformer 5x separate-process verification pending |
+| G4 | No test leakage | PASS | 0 | GATE | `sha256sum -c data/SPLITS.sha256` = 10/10 OK; `models/vocab.json` built strictly from `train_combined.txt` |
+| 1 | Coder efficiency | PASS | 10 | 10 | `results/m2_coder_check.json` (`1,059,134 B` vs `1,059,133.059 B` ideal, rel err `1e-6`) & `tests/test_coder.py` (`< 0.1%` on 50k symbols) |
+| 2 | n-gram beats classical | FAIL | 0 | 15 | Pending M3 checkpoint |
+| 3 | Transformer quality | FAIL | 0 | 20 | Pending M4 |
+| 4 | Full evaluation table | FAIL | 0 | 10 | Pending M5 |
+| 5 | Ablations | FAIL | 0 | 10 | Pending M5 |
+| 6 | Tests and code quality | FAIL | 0 | 10 | `pytest` green & `ruff check .` clean; full M2–M4 checkpoint scoring ongoing |
+| 7 | CLI and demo | FAIL | 0 | 10 | Pending M3/M6 |
+| 8 | Reproducibility | FAIL | 0 | 5 | Pending M6/M7 |
+| 9 | Report and docs | FAIL | 0 | 10 | Pending M6 |
+
+Total Score: 10/100
+
+---
+
 ## M1 Checkpoint (2026-12-05)
 
 | #  | Criterion | Status | Score | Weight | Evidence |
@@ -45,3 +67,25 @@ Total Score: 0/100
 | 9 | Report and docs | FAIL | 0 | 10 | `data/SOURCES.md` complete; full `README.md` + `docs/REPORT.md` pending M6 |
 
 Total Score: 0/100
+
+---
+
+## M2 Checkpoint (2026-12-05)
+
+| #  | Criterion | Status | Score | Weight | Evidence |
+|----|-----------|--------|-------|--------|----------|
+| G1 | Losslessness | FAIL | 0 | GATE | Order-0 SHA-256 matches on `val_combined.txt`, all 11 `data/edge_cases/`, and 5,000 Hypothesis fuzz cases (`tests/test_coder.py`, `results/m2_coder_check.json`); full M3/M4 test-split verification pending |
+| G2 | From-scratch rule | PASS | 0 | GATE | `grep -rnE ... urducomp/` returned 0 matches; no pretrained/compression libs |
+| G3 | Determinism | FAIL | 0 | GATE | `quantize_probs` deterministic; full M4 transformer 5x separate-process verification pending |
+| G4 | No test leakage | PASS | 0 | GATE | `sha256sum -c data/SPLITS.sha256` = 10/10 OK; `models/vocab.json` built strictly from `train_combined.txt` |
+| 1 | Coder efficiency | PASS | 10 | 10 | `results/m2_coder_check.json` (`1,059,134 B` vs `1,059,133.059 B` ideal, rel err `1e-6`) & `tests/test_coder.py` (`< 0.1%` on 50k symbols) |
+| 2 | n-gram beats classical | FAIL | 0 | 15 | Pending M3 checkpoint |
+| 3 | Transformer quality | FAIL | 0 | 20 | Pending M4 |
+| 4 | Full evaluation table | FAIL | 0 | 10 | Pending M5 |
+| 5 | Ablations | FAIL | 0 | 10 | Pending M5 |
+| 6 | Tests and code quality | FAIL | 0 | 10 | `pytest` green & `ruff check .` clean; full M2–M4 checkpoint scoring ongoing |
+| 7 | CLI and demo | FAIL | 0 | 10 | Pending M3/M6 |
+| 8 | Reproducibility | FAIL | 0 | 5 | Pending M6/M7 |
+| 9 | Report and docs | FAIL | 0 | 10 | Pending M6 |
+
+Total Score: 10/100

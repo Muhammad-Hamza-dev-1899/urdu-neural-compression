@@ -1,0 +1,12 @@
+{
+  "vocab_size": 352,
+  "vocab_sha256": "f7e146f383446a78fec293e5ec07757c46694635cc6fbc494ea87d59324d146b",
+  "val_bytes": 3255685,
+  "val_chars": 1847672,
+  "order0_payload_bytes": 1059134,
+  "order0_ideal_bytes": 1059133.059,
+  "order0_rel_error": 1e-06,
+  "order0_bpc": 4.5858,
+  "elapsed_sec": 32.119,
+  "sha256_match": true
+}
