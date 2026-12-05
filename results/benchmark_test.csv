@@ -1,0 +1,53 @@
+file,filename,method,orig_bytes,num_chars,compressed_bytes,payload_bytes,ratio,bpc,payload_bpc,ideal_bpc,coder_overhead_pct,compress_sec,decompress_sec,compress_kbps,decompress_kbps,peak_ram_mb,sha256_match
+data/processed/test/test_combined.txt,test_combined.txt,gzip -9,4505928,2552241,1090978,1090978,4.1302,3.4197,3.4197,,,1.062,0.023,4144.07,193009.06,45.0,True
+data/processed/test/test_combined.txt,test_combined.txt,bzip2 -9,4505928,2552241,760027,760027,5.9286,2.3823,2.3823,,,0.524,0.431,8405.14,10200.23,45.08,True
+data/processed/test/test_combined.txt,test_combined.txt,xz -9e,4505928,2552241,752040,752040,5.9916,2.3573,2.3573,,,3.721,0.047,1182.66,93893.14,87.3,True
+data/processed/test/test_combined.txt,test_combined.txt,ngram_k1,4505928,2552241,1189553,1189378,3.7879,3.7287,3.7281,3.7281,0.0001,187.422,187.507,23.48,23.47,53.93,True
+data/processed/test/test_combined.txt,test_combined.txt,ngram_k2,4505928,2552241,987159,986984,4.5645,3.0943,3.0937,3.0937,0.0001,205.289,197.521,21.43,22.28,61.9,True
+data/processed/test/test_combined.txt,test_combined.txt,ngram_k3,4505928,2552241,803107,802932,5.6106,2.5173,2.5168,2.5168,0.0001,208.092,196.605,21.15,22.38,87.71,True
+data/processed/test/test_combined.txt,test_combined.txt,ngram_k4,4505928,2552241,703904,703729,6.4013,2.2064,2.2058,2.2058,0.0001,354.292,238.569,12.42,18.44,182.94,True
+data/processed/test/test_combined.txt,test_combined.txt,ngram_k5,4505928,2552241,662261,662086,6.8039,2.0759,2.0753,2.0753,0.0,214.89,204.396,20.48,21.53,406.81,True
+data/processed/test/test_combined.txt,test_combined.txt,ngram_k6,4505928,2552241,652201,652026,6.9088,2.0443,2.0438,2.0438,0.0001,250.473,213.29,17.57,20.63,790.3,True
+data/processed/test/test_combined.txt,test_combined.txt,ngram_primed_k5,4505928,2552241,604113,603931,7.4588,1.8936,1.893,1.893,0.0001,371.579,496.81,11.84,8.86,545.14,True
+data/processed/test/test_combined.txt,test_combined.txt,transformer_ctx64,4505928,2552241,509772,509418,8.8391,1.5979,1.5968,1.5968,0.0001,4480.156,6307.89,0.98,0.7,672.61,True
+data/processed/test/test_combined.txt,test_combined.txt,transformer_ctx256,4505928,2552241,466543,466187,9.6581,1.4624,1.4613,1.4613,0.0001,5695.014,5752.086,0.77,0.76,680.62,True
+data/processed/test/test_combined.txt,test_combined.txt,mixture_ctx256,4505928,2552241,466701,466240,9.6548,1.4629,1.4614,1.4614,0.0001,7007.723,5762.739,0.63,0.76,1031.65,True
+data/processed/test/test_news_1.txt,test_news_1.txt,gzip -9,1250165,703332,300100,300100,4.1658,3.4135,3.4135,,,0.27,0.007,4514.26,186616.8,38.39,True
+data/processed/test/test_news_1.txt,test_news_1.txt,bzip2 -9,1250165,703332,213312,213312,5.8607,2.4263,2.4263,,,0.119,0.093,10222.33,13135.55,38.45,True
+data/processed/test/test_news_1.txt,test_news_1.txt,xz -9e,1250165,703332,222632,222632,5.6154,2.5323,2.5323,,,0.81,0.016,1506.49,74916.76,38.34,True
+data/processed/test/test_news_1.txt,test_news_1.txt,ngram_k1,1250165,703332,321574,321399,3.8876,3.6577,3.6557,3.6557,0.0,40.719,37.635,29.98,32.44,40.95,True
+data/processed/test/test_news_1.txt,test_news_1.txt,ngram_k2,1250165,703332,267719,267544,4.6697,3.0452,3.0432,3.0432,0.0002,42.56,40.225,28.69,30.35,43.01,True
+data/processed/test/test_news_1.txt,test_news_1.txt,ngram_k3,1250165,703332,220627,220452,5.6664,2.5095,2.5075,2.5075,0.0004,44.606,41.596,27.37,29.35,54.64,True
+data/processed/test/test_news_1.txt,test_news_1.txt,ngram_k4,1250165,703332,198325,198150,6.3036,2.2558,2.2538,2.2538,0.0005,91.355,56.621,13.36,21.56,95.18,True
+data/processed/test/test_news_1.txt,test_news_1.txt,ngram_k5,1250165,703332,190740,190565,6.5543,2.1696,2.1676,2.1676,0.0004,47.216,45.203,25.86,27.01,183.45,True
+data/processed/test/test_news_1.txt,test_news_1.txt,ngram_k6,1250165,703332,190687,190512,6.5561,2.169,2.167,2.167,0.0001,50.912,47.316,23.98,25.8,337.72,True
+data/processed/test/test_news_1.txt,test_news_1.txt,ngram_primed_k5,1250165,703332,165078,164896,7.5732,1.8777,1.8756,1.8756,0.0004,94.7,71.835,12.89,17.0,392.3,True
+data/processed/test/test_news_1.txt,test_news_1.txt,transformer_ctx64,1250165,703332,140585,140231,8.8926,1.5991,1.595,1.595,0.0005,1628.864,1247.108,0.75,0.98,668.96,True
+data/processed/test/test_news_1.txt,test_news_1.txt,transformer_ctx256,1250165,703332,128463,128107,9.7317,1.4612,1.4571,1.4571,0.0002,1782.219,1848.365,0.69,0.66,672.19,True
+data/processed/test/test_news_1.txt,test_news_1.txt,mixture_ctx256,1250165,703332,128566,128105,9.7239,1.4624,1.4571,1.4571,0.0003,1999.31,851.875,0.61,1.43,805.25,True
+data/processed/test/test_news_2.txt,test_news_2.txt,gzip -9,2000863,1126010,479291,479291,4.1746,3.4052,3.4052,,,0.804,0.013,2431.14,144804.15,40.05,True
+data/processed/test/test_news_2.txt,test_news_2.txt,bzip2 -9,2000863,1126010,337434,337434,5.9296,2.3974,2.3974,,,0.184,0.122,10606.8,15979.08,40.07,True
+data/processed/test/test_news_2.txt,test_news_2.txt,xz -9e,2000863,1126010,343864,343864,5.8188,2.4431,2.4431,,,1.345,0.021,1452.27,94550.88,39.94,True
+data/processed/test/test_news_2.txt,test_news_2.txt,ngram_k1,2000863,1126010,514090,513915,3.892,3.6525,3.6512,3.6512,0.0002,100.977,126.273,19.35,15.47,43.65,True
+data/processed/test/test_news_2.txt,test_news_2.txt,ngram_k2,2000863,1126010,425678,425503,4.7004,3.0243,3.0231,3.0231,0.0001,94.018,131.876,20.78,14.82,45.52,True
+data/processed/test/test_news_2.txt,test_news_2.txt,ngram_k3,2000863,1126010,346977,346802,5.7666,2.4652,2.4639,2.4639,0.0001,71.744,68.457,27.24,28.54,59.01,True
+data/processed/test/test_news_2.txt,test_news_2.txt,ngram_k4,2000863,1126010,308245,308070,6.4911,2.19,2.1888,2.1888,0.0,74.245,70.794,26.32,27.6,107.45,True
+data/processed/test/test_news_2.txt,test_news_2.txt,ngram_k5,2000863,1126010,294177,294002,6.8016,2.09,2.0888,2.0888,0.0001,126.798,74.179,15.41,26.34,219.3,True
+data/processed/test/test_news_2.txt,test_news_2.txt,ngram_k6,2000863,1126010,293169,292994,6.8249,2.0829,2.0816,2.0816,0.0001,80.301,79.367,24.33,24.62,415.42,True
+data/processed/test/test_news_2.txt,test_news_2.txt,ngram_primed_k5,2000863,1126010,262775,262593,7.6144,1.8669,1.8657,1.8656,0.0004,166.285,260.63,11.75,7.5,415.71,True
+data/processed/test/test_news_2.txt,test_news_2.txt,transformer_ctx64,2000863,1126010,224163,223809,8.9259,1.5926,1.5901,1.5901,0.0001,2129.403,2542.471,0.92,0.77,669.61,True
+data/processed/test/test_news_2.txt,test_news_2.txt,transformer_ctx256,2000863,1126010,204472,204116,9.7855,1.4527,1.4502,1.4502,0.0004,4236.334,3270.415,0.46,0.6,671.86,True
+data/processed/test/test_news_2.txt,test_news_2.txt,mixture_ctx256,2000863,1126010,204698,204237,9.7747,1.4543,1.451,1.451,0.0002,2500.436,2462.212,0.78,0.79,840.52,True
+data/processed/test/test_wiki_1.txt,test_wiki_1.txt,gzip -9,1254898,722897,313275,313275,4.0057,3.4669,3.4669,,,0.427,0.01,2867.94,126438.94,38.59,True
+data/processed/test/test_wiki_1.txt,test_wiki_1.txt,bzip2 -9,1254898,722897,214746,214746,5.8436,2.3765,2.3765,,,0.147,0.092,8338.87,13300.63,38.37,True
+data/processed/test/test_wiki_1.txt,test_wiki_1.txt,xz -9e,1254898,722897,225860,225860,5.5561,2.4995,2.4995,,,0.782,0.018,1566.83,68289.9,52.86,True
+data/processed/test/test_wiki_1.txt,test_wiki_1.txt,ngram_k1,1254898,722897,345326,345151,3.634,3.8216,3.8196,3.8196,0.0003,74.948,72.801,16.35,16.83,42.84,True
+data/processed/test/test_wiki_1.txt,test_wiki_1.txt,ngram_k2,1254898,722897,281994,281819,4.4501,3.1207,3.1188,3.1188,0.0002,108.984,107.309,11.24,11.42,45.86,True
+data/processed/test/test_wiki_1.txt,test_wiki_1.txt,ngram_k3,1254898,722897,229417,229242,5.4699,2.5389,2.5369,2.5369,0.0001,83.376,76.999,14.7,15.92,68.84,True
+data/processed/test/test_wiki_1.txt,test_wiki_1.txt,ngram_k4,1254898,722897,204251,204076,6.1439,2.2604,2.2584,2.2584,0.0001,91.189,80.108,13.44,15.3,128.23,True
+data/processed/test/test_wiki_1.txt,test_wiki_1.txt,ngram_k5,1254898,722897,195957,195782,6.4039,2.1686,2.1666,2.1666,0.0003,143.527,120.952,8.54,10.13,242.2,True
+data/processed/test/test_wiki_1.txt,test_wiki_1.txt,ngram_k6,1254898,722897,194060,193885,6.4665,2.1476,2.1456,2.1456,0.0001,85.12,84.276,14.4,14.54,418.46,True
+data/processed/test/test_wiki_1.txt,test_wiki_1.txt,ngram_primed_k5,1254898,722897,176290,176108,7.1184,1.9509,1.9489,1.9489,0.0002,175.238,139.008,6.99,8.82,451.04,True
+data/processed/test/test_wiki_1.txt,test_wiki_1.txt,transformer_ctx64,1254898,722897,145740,145386,8.6105,1.6128,1.6089,1.6089,0.0005,1270.85,1935.596,0.96,0.63,668.83,True
+data/processed/test/test_wiki_1.txt,test_wiki_1.txt,transformer_ctx256,1254898,722897,134348,133992,9.3407,1.4868,1.4828,1.4828,0.0001,1356.876,1758.255,0.9,0.7,671.84,True
+data/processed/test/test_wiki_1.txt,test_wiki_1.txt,mixture_ctx256,1254898,722897,134020,133559,9.3635,1.4831,1.478,1.478,0.0006,1739.447,1669.386,0.7,0.73,864.18,True

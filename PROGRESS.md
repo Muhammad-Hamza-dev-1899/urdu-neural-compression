@@ -1,7 +1,7 @@
 # Project Progress — UrduComp
 
 ## Active Milestone
-**M4: Character Transformer** (completed) → advancing to **M5: Evaluation & Ablation**.
+**M5: Evaluation & Ablation** (completed) → advancing to **M6: Demo, Docs & Final Report**.
 
 ---
 
@@ -40,3 +40,18 @@
   1. Run `context-sync` + `benchmark-and-report`, ensure `Makefile` matches benchmark CLI flags (`--include-mixture`), and run `scripts/benchmark.py` on held-out `data/processed/test/` + `data/edge_cases/`.
   2. Generate publication plots under `docs/figures/` via `scripts/plot_results.py`.
   3. Complete M5 `gate-audit` (`G1`–`G4` all PASS) & `milestone-checkpoint` commit.
+
+## M5: Evaluation & Ablation (2026-12-06)
+- **Done:**
+  - Executed `scripts/benchmark.py --include-mixture --workers 6` across all `4` held-out test files x `13` methods (`52/52` SHA-256 matches, max coder overhead `0.0006%`) and `11` edge cases x `5` models (`55/55` SHA-256 matches).
+  - Key `test_combined.txt` (`4.51 MB`, `2,552,241` chars) results (`results/benchmark_test.json`):
+    - Classical: `gzip -9` `3.4197 bpc` (`4.13x`), `bzip2 -9` `2.3823 bpc` (`5.93x`), `xz -9e` `2.3573 bpc` (`5.99x`).
+    - Adaptive Witten-Bell `k=1..6`: `3.7287 -> 3.0943 -> 2.5173 -> 2.2064 -> 2.0759 -> 2.0443 bpc` (`6.91x`); optional `ngram_primed_k5`: `1.8936 bpc` (`7.46x`).
+    - Transformer: `ctx=64` `1.5979 bpc` (`8.84x`), `ctx=256` **`1.4624 bpc`** (`9.66x`, 28.5% better than `ngram_k6`), optional `mixture_ctx256` `1.4629 bpc` (`9.65x`, `1.4831` vs `1.4868` on `test_wiki_1.txt`).
+  - Computed fair weight + breakeven table (`results/fair_comparison.json`), ablations (`results/ablations.json`), and generated 5 crisp PNG plots under `docs/figures/` via `scripts/plot_results.py`.
+  - Achieved **4/4 Gates PASS** (`G1`–`G4`) and `80/100` in `EVAL.md`.
+- **Failed / Blockers:** None.
+- **Next 3 Actions:**
+  1. Run `scripts/demo.py` end-to-end and verify `SHA-256 match ✔` output.
+  2. Author full `README.md` and `docs/REPORT.md` (with proposal sections, ethics/not-encryption note, results/ablation/fair-cost tables, and embedded figures).
+  3. Run `scripts/verify_report.py` (0 numeric mismatches against `results/*.json`) and complete M6 `milestone-checkpoint`.

@@ -111,3 +111,25 @@ Total Score: 15/100
 | 9 | Report and docs | FAIL | 0 | 10 | Pending M6 |
 
 Total Score: 45/100
+
+---
+
+## M5 Checkpoint (2026-12-06)
+
+| #  | Criterion | Status | Score | Weight | Evidence |
+|----|-----------|--------|-------|--------|----------|
+| G1 | Losslessness | PASS | 0 | GATE | `52/52` held-out test runs (`4` files x `13` methods in `results/benchmark_test.json`) + `55/55` edge cases (`11` files x `5` models in `results/edge_case_roundtrips.json`) + `15,000` Hypothesis fuzz cases (`pytest`) all match SHA-256 |
+| G2 | From-scratch rule | PASS | 0 | GATE | `grep -rnE ... urducomp/` = 0 matches (`G2_0_MATCHES_OK`); 0 pretrained weights/tokenizers anywhere |
+| G3 | Determinism | PASS | 0 | GATE | `results/determinism_check.json` & `results/determinism_check_ctx64.json` (`100.0%` over `10,000` positions; `5/5` fresh subprocess SHA-256 matches on 4 files) |
+| G4 | No test leakage | PASS | 0 | GATE | `sha256sum -c data/SPLITS.sha256` = 10/10 `OK`; `grep -rn "processed/test" urducomp/ scripts/` shows zero training/vocab/priming reads |
+| 1 | Coder efficiency | PASS | 10 | 10 | `max coder_overhead_pct = 0.0006%` (`<< 0.5%`) across all held-out `test` runs (`results/benchmark_test.json`) |
+| 2 | n-gram beats classical | PASS | 15 | 15 | On `test_combined.txt`: `ngram_k5` = `2.0759 bpc`, `ngram_k6` = `2.0443 bpc` vs `bzip2 -9` = `2.3823 bpc`, `xz -9e` = `2.3573 bpc` (`results/benchmark_test.json`) |
+| 3 | Transformer quality | PASS | 20 | 20 | On `test_combined.txt`: `transformer_ctx256` = `1.4624 bpc` (`9.66x`), 28.5% lower than best adaptive `ngram_k6` (`2.0443 bpc`) and ahead of `ngram_primed_k5` (`1.8936 bpc`), exceeding `>= 10%` stretch target |
+| 4 | Full evaluation table | PASS | 10 | 10 | Full `52`-row table + fair weight/breakeven analysis saved to `results/benchmark_test.json`, `results/benchmark_test.csv`, `results/fair_comparison.json` |
+| 5 | Ablations | PASS | 10 | 10 | Order `k=1..6` (`3.7287` to `2.0443 bpc`) and context `64 vs 256` (`1.5979 vs 1.4624 bpc`) saved in `results/ablations.json`; 5 PNG figures generated in `docs/figures/` |
+| 6 | Tests and code quality | PASS | 10 | 10 | `.venv/bin/pytest --cov=urducomp`: `30 passed`, `96%` coverage; `ruff check .` & `ruff format --check .` clean |
+| 7 | CLI and demo | PASS (PARTIAL) | 5 | 10 | CLI verified end-to-end; `scripts/demo.py` live execution pending M6 |
+| 8 | Reproducibility | FAIL | 0 | 5 | Pending M6/M7 clean-clone `make reproduce` verification |
+| 9 | Report and docs | FAIL | 0 | 10 | `README.md` & `docs/REPORT.md` pending M6 |
+
+Total Score: 80/100

@@ -1,0 +1,389 @@
+{
+  "rows": [
+    {
+      "filename": "01_empty.bin",
+      "method": "order0",
+      "orig_bytes": 0,
+      "payload_bytes": 2,
+      "sha256_match": true
+    },
+    {
+      "filename": "01_empty.bin",
+      "method": "ngram_k5",
+      "orig_bytes": 0,
+      "payload_bytes": 2,
+      "sha256_match": true
+    },
+    {
+      "filename": "01_empty.bin",
+      "method": "transformer_ctx64",
+      "orig_bytes": 0,
+      "payload_bytes": 2,
+      "sha256_match": true
+    },
+    {
+      "filename": "01_empty.bin",
+      "method": "transformer_ctx256",
+      "orig_bytes": 0,
+      "payload_bytes": 2,
+      "sha256_match": true
+    },
+    {
+      "filename": "01_empty.bin",
+      "method": "mixture_ctx256",
+      "orig_bytes": 0,
+      "payload_bytes": 2,
+      "sha256_match": true
+    },
+    {
+      "filename": "02_one_byte.bin",
+      "method": "order0",
+      "orig_bytes": 1,
+      "payload_bytes": 3,
+      "sha256_match": true
+    },
+    {
+      "filename": "02_one_byte.bin",
+      "method": "ngram_k5",
+      "orig_bytes": 1,
+      "payload_bytes": 3,
+      "sha256_match": true
+    },
+    {
+      "filename": "02_one_byte.bin",
+      "method": "transformer_ctx64",
+      "orig_bytes": 1,
+      "payload_bytes": 4,
+      "sha256_match": true
+    },
+    {
+      "filename": "02_one_byte.bin",
+      "method": "transformer_ctx256",
+      "orig_bytes": 1,
+      "payload_bytes": 4,
+      "sha256_match": true
+    },
+    {
+      "filename": "02_one_byte.bin",
+      "method": "mixture_ctx256",
+      "orig_bytes": 1,
+      "payload_bytes": 3,
+      "sha256_match": true
+    },
+    {
+      "filename": "03_pure_english.txt",
+      "method": "order0",
+      "orig_bytes": 149,
+      "payload_bytes": 128,
+      "sha256_match": true
+    },
+    {
+      "filename": "03_pure_english.txt",
+      "method": "ngram_k5",
+      "orig_bytes": 149,
+      "payload_bytes": 107,
+      "sha256_match": true
+    },
+    {
+      "filename": "03_pure_english.txt",
+      "method": "transformer_ctx64",
+      "orig_bytes": 149,
+      "payload_bytes": 69,
+      "sha256_match": true
+    },
+    {
+      "filename": "03_pure_english.txt",
+      "method": "transformer_ctx256",
+      "orig_bytes": 149,
+      "payload_bytes": 65,
+      "sha256_match": true
+    },
+    {
+      "filename": "03_pure_english.txt",
+      "method": "mixture_ctx256",
+      "orig_bytes": 149,
+      "payload_bytes": 65,
+      "sha256_match": true
+    },
+    {
+      "filename": "04_mixed_urdu_english.txt",
+      "method": "order0",
+      "orig_bytes": 185,
+      "payload_bytes": 128,
+      "sha256_match": true
+    },
+    {
+      "filename": "04_mixed_urdu_english.txt",
+      "method": "ngram_k5",
+      "orig_bytes": 185,
+      "payload_bytes": 119,
+      "sha256_match": true
+    },
+    {
+      "filename": "04_mixed_urdu_english.txt",
+      "method": "transformer_ctx64",
+      "orig_bytes": 185,
+      "payload_bytes": 58,
+      "sha256_match": true
+    },
+    {
+      "filename": "04_mixed_urdu_english.txt",
+      "method": "transformer_ctx256",
+      "orig_bytes": 185,
+      "payload_bytes": 56,
+      "sha256_match": true
+    },
+    {
+      "filename": "04_mixed_urdu_english.txt",
+      "method": "mixture_ctx256",
+      "orig_bytes": 185,
+      "payload_bytes": 55,
+      "sha256_match": true
+    },
+    {
+      "filename": "05_urdu_western_digits.txt",
+      "method": "order0",
+      "orig_bytes": 226,
+      "payload_bytes": 149,
+      "sha256_match": true
+    },
+    {
+      "filename": "05_urdu_western_digits.txt",
+      "method": "ngram_k5",
+      "orig_bytes": 226,
+      "payload_bytes": 132,
+      "sha256_match": true
+    },
+    {
+      "filename": "05_urdu_western_digits.txt",
+      "method": "transformer_ctx64",
+      "orig_bytes": 226,
+      "payload_bytes": 67,
+      "sha256_match": true
+    },
+    {
+      "filename": "05_urdu_western_digits.txt",
+      "method": "transformer_ctx256",
+      "orig_bytes": 226,
+      "payload_bytes": 66,
+      "sha256_match": true
+    },
+    {
+      "filename": "05_urdu_western_digits.txt",
+      "method": "mixture_ctx256",
+      "orig_bytes": 226,
+      "payload_bytes": 67,
+      "sha256_match": true
+    },
+    {
+      "filename": "06_diacritics_araab.txt",
+      "method": "order0",
+      "orig_bytes": 302,
+      "payload_bytes": 135,
+      "sha256_match": true
+    },
+    {
+      "filename": "06_diacritics_araab.txt",
+      "method": "ngram_k5",
+      "orig_bytes": 302,
+      "payload_bytes": 96,
+      "sha256_match": true
+    },
+    {
+      "filename": "06_diacritics_araab.txt",
+      "method": "transformer_ctx64",
+      "orig_bytes": 302,
+      "payload_bytes": 60,
+      "sha256_match": true
+    },
+    {
+      "filename": "06_diacritics_araab.txt",
+      "method": "transformer_ctx256",
+      "orig_bytes": 302,
+      "payload_bytes": 57,
+      "sha256_match": true
+    },
+    {
+      "filename": "06_diacritics_araab.txt",
+      "method": "mixture_ctx256",
+      "orig_bytes": 302,
+      "payload_bytes": 57,
+      "sha256_match": true
+    },
+    {
+      "filename": "07_zwnj_zwj.txt",
+      "method": "order0",
+      "orig_bytes": 172,
+      "payload_bytes": 96,
+      "sha256_match": true
+    },
+    {
+      "filename": "07_zwnj_zwj.txt",
+      "method": "ngram_k5",
+      "orig_bytes": 172,
+      "payload_bytes": 84,
+      "sha256_match": true
+    },
+    {
+      "filename": "07_zwnj_zwj.txt",
+      "method": "transformer_ctx64",
+      "orig_bytes": 172,
+      "payload_bytes": 62,
+      "sha256_match": true
+    },
+    {
+      "filename": "07_zwnj_zwj.txt",
+      "method": "transformer_ctx256",
+      "orig_bytes": 172,
+      "payload_bytes": 59,
+      "sha256_match": true
+    },
+    {
+      "filename": "07_zwnj_zwj.txt",
+      "method": "mixture_ctx256",
+      "orig_bytes": 172,
+      "payload_bytes": 58,
+      "sha256_match": true
+    },
+    {
+      "filename": "08_emoji.txt",
+      "method": "order0",
+      "orig_bytes": 108,
+      "payload_bytes": 111,
+      "sha256_match": true
+    },
+    {
+      "filename": "08_emoji.txt",
+      "method": "ngram_k5",
+      "orig_bytes": 108,
+      "payload_bytes": 105,
+      "sha256_match": true
+    },
+    {
+      "filename": "08_emoji.txt",
+      "method": "transformer_ctx64",
+      "orig_bytes": 108,
+      "payload_bytes": 82,
+      "sha256_match": true
+    },
+    {
+      "filename": "08_emoji.txt",
+      "method": "transformer_ctx256",
+      "orig_bytes": 108,
+      "payload_bytes": 81,
+      "sha256_match": true
+    },
+    {
+      "filename": "08_emoji.txt",
+      "method": "mixture_ctx256",
+      "orig_bytes": 108,
+      "payload_bytes": 81,
+      "sha256_match": true
+    },
+    {
+      "filename": "09_unseen_chars.txt",
+      "method": "order0",
+      "orig_bytes": 94,
+      "payload_bytes": 116,
+      "sha256_match": true
+    },
+    {
+      "filename": "09_unseen_chars.txt",
+      "method": "ngram_k5",
+      "orig_bytes": 94,
+      "payload_bytes": 104,
+      "sha256_match": true
+    },
+    {
+      "filename": "09_unseen_chars.txt",
+      "method": "transformer_ctx64",
+      "orig_bytes": 94,
+      "payload_bytes": 95,
+      "sha256_match": true
+    },
+    {
+      "filename": "09_unseen_chars.txt",
+      "method": "transformer_ctx256",
+      "orig_bytes": 94,
+      "payload_bytes": 93,
+      "sha256_match": true
+    },
+    {
+      "filename": "09_unseen_chars.txt",
+      "method": "mixture_ctx256",
+      "orig_bytes": 94,
+      "payload_bytes": 93,
+      "sha256_match": true
+    },
+    {
+      "filename": "10_invalid_utf8.bin",
+      "method": "order0",
+      "orig_bytes": 68,
+      "payload_bytes": 75,
+      "sha256_match": true
+    },
+    {
+      "filename": "10_invalid_utf8.bin",
+      "method": "ngram_k5",
+      "orig_bytes": 68,
+      "payload_bytes": 61,
+      "sha256_match": true
+    },
+    {
+      "filename": "10_invalid_utf8.bin",
+      "method": "transformer_ctx64",
+      "orig_bytes": 68,
+      "payload_bytes": 48,
+      "sha256_match": true
+    },
+    {
+      "filename": "10_invalid_utf8.bin",
+      "method": "transformer_ctx256",
+      "orig_bytes": 68,
+      "payload_bytes": 46,
+      "sha256_match": true
+    },
+    {
+      "filename": "10_invalid_utf8.bin",
+      "method": "mixture_ctx256",
+      "orig_bytes": 68,
+      "payload_bytes": 45,
+      "sha256_match": true
+    },
+    {
+      "filename": "11_repeated_char.txt",
+      "method": "order0",
+      "orig_bytes": 20001,
+      "payload_bytes": 280,
+      "sha256_match": true
+    },
+    {
+      "filename": "11_repeated_char.txt",
+      "method": "ngram_k5",
+      "orig_bytes": 20001,
+      "payload_bytes": 16,
+      "sha256_match": true
+    },
+    {
+      "filename": "11_repeated_char.txt",
+      "method": "transformer_ctx64",
+      "orig_bytes": 20001,
+      "payload_bytes": 10256,
+      "sha256_match": true
+    },
+    {
+      "filename": "11_repeated_char.txt",
+      "method": "transformer_ctx256",
+      "orig_bytes": 20001,
+      "payload_bytes": 8813,
+      "sha256_match": true
+    },
+    {
+      "filename": "11_repeated_char.txt",
+      "method": "mixture_ctx256",
+      "orig_bytes": 20001,
+      "payload_bytes": 36,
+      "sha256_match": true
+    }
+  ]
+}
