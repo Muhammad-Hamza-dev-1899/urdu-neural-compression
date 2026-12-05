@@ -1,0 +1,2 @@
+Lossless data compression turns statistical predictability into fewer bits.
+Information theory links cross-entropy directly to expected code length.

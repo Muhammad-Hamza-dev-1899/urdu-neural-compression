@@ -1,0 +1,66 @@
+{
+  "seed": 42,
+  "files": {
+    "data/processed/test/test_news_1.txt": {
+      "docs": 550,
+      "bytes": 1250165,
+      "chars": 703332,
+      "sha256": "e1c821430741acd3c2c7a109b815ea0de3049cc7622fbad5ec76c2414eb38cd0"
+    },
+    "data/processed/test/test_news_2.txt": {
+      "docs": 868,
+      "bytes": 2000863,
+      "chars": 1126010,
+      "sha256": "d6399ddaf41dfdec21042589335956827d6b155776f382d9633a337a7f824f28"
+    },
+    "data/processed/test/test_wiki_1.txt": {
+      "docs": 942,
+      "bytes": 1254898,
+      "chars": 722897,
+      "sha256": "e343a353dd21bd5a34c0a77ff590c10bcc61f10584c2f00f29afb2a253aecfa3"
+    },
+    "data/processed/test/test_combined.txt": {
+      "docs": 2360,
+      "bytes": 4505928,
+      "chars": 2552241,
+      "sha256": "2153aa81eb172d038b28b0b972d1ff775e0beb02f927f2ffb027c3efc32661d3"
+    },
+    "data/processed/val/val_news.txt": {
+      "docs": 870,
+      "bytes": 2003855,
+      "chars": 1127090,
+      "sha256": "07fdb9b4697eac5dbecf6041ec95a9e9c8ed0f8106de02f9504c2a6a78986542"
+    },
+    "data/processed/val/val_wiki.txt": {
+      "docs": 809,
+      "bytes": 1251829,
+      "chars": 720581,
+      "sha256": "3c56e41a27412d6f34a00f34d24660800d2dc6d6f8dead80a9e53e6d7ec63bcb"
+    },
+    "data/processed/val/val_combined.txt": {
+      "docs": 1679,
+      "bytes": 3255685,
+      "chars": 1847672,
+      "sha256": "3f5e7c030164fe9eff252c66e1659b0d942592c501cbd7a351bd33cd4bccfb9e"
+    },
+    "data/processed/train/train_news.txt": {
+      "docs": 52224,
+      "bytes": 120002421,
+      "chars": 67490408,
+      "sha256": "ac2983abdc8c3592ccd388f9673af21e11e96b114e7f7e22d4e9d880718add8c"
+    },
+    "data/processed/train/train_wiki.txt": {
+      "docs": 39306,
+      "bytes": 60000255,
+      "chars": 34530010,
+      "sha256": "fc840c7952171f2a85926bff97e09df55a2e33f15898196ac8e4a47a0cb90083"
+    },
+    "data/processed/train/train_combined.txt": {
+      "docs": 91530,
+      "bytes": 180002677,
+      "chars": 102020419,
+      "sha256": "b5d63d04297842892cd67f1b06765f68439ec2ea1171425a233059d5e562849a"
+    }
+  },
+  "train_unique_chars": 1669
+}
