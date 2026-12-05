@@ -1,7 +1,7 @@
 # Project Progress — UrduComp
 
 ## Active Milestone
-**M2: Arithmetic Coder** (completed) → advancing to **M3: Adaptive N-Gram Model & CLI**.
+**M3: Adaptive N-Gram Model & CLI** (completed) → advancing to **M4: Character Transformer**.
 
 ---
 
@@ -12,12 +12,17 @@
 - **Done:** Downloaded & verified `urwiki-20261201` + `urdu-news-dataset-1M.csv`, cleaned and document-split into `train` (180 MB), `val` (3.26 MB), `test` (4 files, 1.25–4.51 MB), froze `data/SPLITS.sha256`, generated 11 edge-case files, and recorded classical baselines in `results/baselines.json`. Commit `7f01360`.
 
 ## M2: Arithmetic Coder, Vocab & Container (2026-12-05)
+- **Done:** Implemented `urducomp/coder.py`, `urducomp/vocab.py`, `urducomp/container.py`; built `models/vocab.json` (`352` symbols); verified Order-0 coder overhead `1e-6` (`< 1 B` on 3.26 MB `val_combined.txt`), all 11 edge cases, and 5,000 Hypothesis fuzz cases. Commit `0c27a18`.
+
+## M3: Adaptive N-Gram Model & CLI (2026-12-05)
 - **Done:**
-  - Implemented `urducomp/coder.py` (`ArithmeticEncoder`, `ArithmeticDecoder`, `quantize_probs`, `Predictor` protocol, `Order0Model`), `urducomp/vocab.py` (`Vocab` with `ESCAPE=0`, `EOF=1`, `surrogateescape` byte-exact escaping), and `urducomp/container.py` (`URDC` v1 header with model hash + original SHA-256 verification).
-  - Built training-only vocabulary `models/vocab.json` (`352` symbols, `99.9962%` validation character coverage) via `scripts/build_vocab.py`.
-  - Verified M2 coder efficiency on `val_combined.txt` (`results/m2_coder_check.json`): `order0_payload_bytes = 1,059,134` vs `ideal_bytes = 1,059,133.059` (overhead `< 1 byte`, relative error `1e-6`, `SHA-256` identical) and `< 0.1%` on 50k random skewed symbols, plus all 11 edge-case files and 5,000 Hypothesis binary fuzz cases.
+  - Implemented `urducomp/ngram.py` (`WittenBellNgramModel`, orders `0..6`, PPM-style exclusion + update exclusion + discount backoff to order `-1`, plus binary save/load for optional primed variant) and `urducomp/cli.py` (`urducomp compress` / `urducomp decompress`).
+  - Validated on 2.00 MB `val_news.txt` (`results/m3_val_ngram.json`):
+    - Adaptive `k=1..6`: `3.6556 -> 3.0332 -> 2.4866 -> 2.2164 -> 2.1186 (k=5) -> 2.1122 (k=6)` bpc, with arithmetic coder relative error `<= 0.000002` (`< 0.0002%`) and SHA-256 match across all orders, beating `bzip2 -9` (`2.4229 bpc`) and `xz -9e` (`2.4700 bpc`).
+    - Primed `k=5` (`models/ngram_primed_k5.ucng`, 12.9 MB, trained on 10 MB `train_combined.txt`): `1.8951 bpc` (`266,998 B`) on `val_news.txt`, matching the proposal's ~1.9 bpc pilot.
+  - Verified end-to-end CLI round-trip (`urducomp compress --model ngram --order 5` + `urducomp decompress`, plus `val_wiki.txt`: `2.2651 bpc` vs `bzip2 -9` `2.4932 bpc`), 5,000 Hypothesis binary fuzz cases, and all 11 edge-case files.
 - **Failed / Blockers:** None.
 - **Next 3 Actions:**
-  1. Complete M3 checkpoint: run adaptive Witten-Bell n-gram orders `1..6` on `val_news.txt` (~2 MB pilot check vs `bzip2 -9` / `xz -9e`), test CLI end-to-end, and build optional primed n-gram (`scripts/prime_ngram.py`).
-  2. Begin M4: run mandatory 1-epoch GPU smoke test (`scripts/train_transformer.py --smoke-test`) on RTX 4050 and launch full `ctx=256` and `ctx=64` training runs.
-  3. Verify Gate `G3` determinism (`scripts/verify_determinism.py`) across 10k frequency positions and 5 fresh subprocess decodes.
+  1. Run `context-sync` and `ml-experiment-runner` pre-flight check (CUDA, RTX 4050 VRAM) + mandatory 1-epoch synchronous smoke test (`scripts/train_transformer.py --smoke-test`).
+  2. Train primary character transformer (`ctx=256`, ~1.8–2.5M params) and ablation transformer (`ctx=64`, matched architecture/hyperparameters) on RTX 4050 GPU, selecting best checkpoints strictly by `val_bpc`.
+  3. Verify Gate `G3` determinism (`scripts/verify_determinism.py`: 5/5 separate-process decodes + 10,000-position quantized frequency parity) and `>= 5,000` Hypothesis fuzz cases.

@@ -1,0 +1,74 @@
+{
+  "file": "data/processed/val/val_news.txt",
+  "rows": [
+    {
+      "order": 1,
+      "payload_bytes": 515019,
+      "ideal_bytes": 515018.85,
+      "rel_err": 0.0,
+      "bpc": 3.6556,
+      "comp_kbps": 36.2,
+      "dec_kbps": 39.5,
+      "sha256_match": true
+    },
+    {
+      "order": 2,
+      "payload_bytes": 427338,
+      "ideal_bytes": 427337.31,
+      "rel_err": 2e-06,
+      "bpc": 3.0332,
+      "comp_kbps": 34.8,
+      "dec_kbps": 37.0,
+      "sha256_match": true
+    },
+    {
+      "order": 3,
+      "payload_bytes": 350322,
+      "ideal_bytes": 350321.35,
+      "rel_err": 2e-06,
+      "bpc": 2.4866,
+      "comp_kbps": 35.4,
+      "dec_kbps": 36.6,
+      "sha256_match": true
+    },
+    {
+      "order": 4,
+      "payload_bytes": 312267,
+      "ideal_bytes": 312266.38,
+      "rel_err": 2e-06,
+      "bpc": 2.2164,
+      "comp_kbps": 34.1,
+      "dec_kbps": 35.9,
+      "sha256_match": true
+    },
+    {
+      "order": 5,
+      "payload_bytes": 298487,
+      "ideal_bytes": 298486.32,
+      "rel_err": 2e-06,
+      "bpc": 2.1186,
+      "comp_kbps": 33.3,
+      "dec_kbps": 34.6,
+      "sha256_match": true
+    },
+    {
+      "order": 6,
+      "payload_bytes": 297583,
+      "ideal_bytes": 297582.72,
+      "rel_err": 1e-06,
+      "bpc": 2.1122,
+      "comp_kbps": 31.5,
+      "dec_kbps": 33.5,
+      "sha256_match": true
+    }
+  ],
+  "primed_k5": {
+    "model_bytes": 12922290,
+    "payload_bytes": 266998,
+    "ideal_bytes": 266997.53,
+    "bpc": 1.8951,
+    "comp_kbps": 15.7,
+    "dec_kbps": 16.3,
+    "sha256_match": true
+  }
+}

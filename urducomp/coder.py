@@ -52,34 +52,44 @@ def quantize_probs(probs: Sequence[float] | np.ndarray, total: int = MAX_TOTAL) 
     if v > total:
         raise ValueError(f"Vocabulary size {v} exceeds frequency budget {total}")
 
-    p = np.where(np.isfinite(p) & (p > 0.0), p, 0.0)
+    if not np.isfinite(p).all():
+        p = np.where(np.isfinite(p) & (p > 0.0), p, 0.0)
+    else:
+        p = np.maximum(p, 0.0)
     prob_sum = float(p.sum())
     if prob_sum <= 0.0:
         p = np.full(v, 1.0 / v, dtype=np.float64)
-    else:
+    elif prob_sum != 1.0:
         p = p / prob_sum
 
-    freqs = np.ones(v, dtype=np.int64)
     rem = total - v
     if rem > 0:
         exact = p * float(rem)
-        floored = np.floor(exact).astype(np.int64)
-        freqs += floored
-        leftover = int(total - int(freqs.sum()))
+        floored = exact.astype(np.int64)
+        freqs = floored + 1
+        leftover = total - int(freqs.sum())
         if leftover > 0:
             frac = exact - floored
             # Stable mergesort guarantees smaller symbol ID wins exact ties deterministically
             order = np.argsort(-frac, kind="mergesort")
             freqs[order[:leftover]] += 1
-    return freqs
+        return freqs
+    return np.ones(v, dtype=np.int64)
 
 
 def _validate_and_cum(freqs: Sequence[int] | np.ndarray) -> tuple[list[int], int]:
     """Validate frequency invariants and convert to Python integer list + total."""
     if isinstance(freqs, np.ndarray):
-        freqs_list = freqs.tolist()
-    else:
-        freqs_list = [int(x) for x in freqs]
+        if freqs.size == 0:
+            raise ValueError("Frequency table cannot be empty")
+        if int(freqs.min()) < 1:
+            raise ValueError("All frequencies must be >= 1")
+        total = int(freqs.sum())
+        if total > MAX_TOTAL:
+            raise ValueError(f"Frequency total {total} exceeds MAX_TOTAL={MAX_TOTAL}")
+        return freqs.tolist(), total
+
+    freqs_list = [int(x) for x in freqs]
     if not freqs_list:
         raise ValueError("Frequency table cannot be empty")
     total = 0
