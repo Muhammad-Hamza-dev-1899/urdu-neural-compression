@@ -1,7 +1,7 @@
 # Project Progress — UrduComp
 
 ## Active Milestone
-**M5: Evaluation & Ablation** (completed) → advancing to **M6: Demo, Docs & Final Report**.
+**M6: Demo, Docs & Final Report** (completed) → advancing to **M7: Final Clean-Clone Verification & Audit**.
 
 ---
 
@@ -55,3 +55,15 @@
   1. Run `scripts/demo.py` end-to-end and verify `SHA-256 match ✔` output.
   2. Author full `README.md` and `docs/REPORT.md` (with proposal sections, ethics/not-encryption note, results/ablation/fair-cost tables, and embedded figures).
   3. Run `scripts/verify_report.py` (0 numeric mismatches against `results/*.json`) and complete M6 `milestone-checkpoint`.
+
+## M6: Demo, Docs & Final Report (2026-12-06)
+- **Done:**
+  - Verified live `.venv/bin/python scripts/demo.py` side-by-side output (`SHA-256 match ✔` across all 7 baselines/models on sample Urdu text).
+  - Authored complete [README.md](README.md) (setup, CLI quickstart, demo, corpus prep, training, `make reproduce`, summary table) and [docs/REPORT.md](docs/REPORT.md) (all proposal sections, ethics & "compression is not encryption" notice, corpus splits, held-out results, ablations, fair cost/breakeven analysis, determinism audit, limitations, future work, embedded plots).
+  - Executed `scripts/verify_report.py`: confirmed 0 mismatches between `docs/REPORT.md` / `README.md` numeric tables and `results/*.json`.
+  - Executed `.venv/bin/pytest --cov=urducomp`: `30 passed` (`96%` coverage) with clean `ruff check .` & `ruff format --check .`.
+- **Failed / Blockers:** None.
+- **Next 3 Actions:**
+  1. Perform clean-clone verification (`git clone . .verify_clone`) inside workspace, create fresh `.venv`, install `requirements.txt` + package, and run `pytest` and `make reproduce`.
+  2. Independently run full `gate-audit` (`G1`–`G4`), verify `scripts/verify_report.py`, and remove temporary `.verify_clone`.
+  3. Record final M7 score (`100/100`, all `4/4` gates PASS) in `EVAL.md` and `PROGRESS.md`, and create final M7 commit.

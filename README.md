@@ -1,5 +1,141 @@
 # UrduComp — Learned Lossless Compression for Urdu Text
 
-CS-272 Artificial Intelligence (Fall 2026) project implementing from-scratch learned lossless text compression for Urdu using a 32-bit integer arithmetic coder, an adaptive Witten-Bell n-gram predictor, and a character-level PyTorch transformer trained strictly from scratch.
+**CS-272 Artificial Intelligence (Fall 2026) · Author: Muhammad Hamza**
 
-*Documentation will be finalized in Milestone M6.*
+UrduComp is a byte-exact (`SHA-256` verified) lossless text compressor for Urdu whose learned predictors are trained strictly from scratch on public Urdu corpora and paired with a custom 32-bit integer arithmetic coder written from scratch in Python/NumPy.
+
+---
+
+## Core Design & Hard Guarantees
+
+- **Strictly From Scratch (`G2`)**: Zero pretrained models, zero transfer learning, and zero pretrained tokenizers. Both the `352`-symbol vocabulary and all learned n-gram/transformer parameters are built from `data/processed/train/train_combined.txt`. No compression or entropy-coding libraries (`zlib`, `gzip`, `bz2`, `lzma`, `constriction`, etc.) are imported inside `urducomp/`.
+- **Byte-Exact Losslessness (`G1`)**: Unseen UTF-8 characters and arbitrary malformed binary sequences round-trip identically via `ESCAPE` + length + raw bytes (`surrogateescape`). Verified across all held-out `test` files (`52/52`), all `11` edge-case files (`55/55`), and `15,000` Hypothesis fuzz cases.
+- **Deterministic CPU Decoding (`G3`)**: Inference runs on CPU in `float32` (`eval()` mode, `torch.set_num_threads(1)`, `torch.use_deterministic_algorithms(True)`) with one shared deterministic probability quantization helper (`freq >= 1`, cumulative total `<= 65536`). Container headers embed a 32-byte `SHA-256` model hash and refuse mismatched models on decode.
+- **No Test Leakage (`G4`)**: Vocabulary construction, adaptive n-gram priming, and transformer training/validation never touch `data/processed/test` (`data/SPLITS.sha256` frozen and verified).
+
+---
+
+## Held-Out Test Results (`test_combined.txt`: `4,505,928` B / `2,552,241` chars)
+
+All compressed sizes below include full `.uc` container headers unless noted otherwise (`results/benchmark_test.json`, `results/fair_comparison.json`).
+
+| Method | Compressed Bytes | Ratio | bpc | Compress KB/s | Decompress KB/s | Peak RAM (MB) | Model Weights fp32 (B) |
+|--------|------------------|-------|-----|---------------|-----------------|---------------|------------------------|
+| `gzip -9` | 1,090,978 | 4.13 | 3.4197 | 4144.07 | 193009.06 | 45.0 | 0 |
+| `bzip2 -9` | 760,027 | 5.93 | 2.3823 | 8405.14 | 10200.23 | 45.08 | 0 |
+| `xz -9e` | 752,040 | 5.99 | 2.3573 | 1182.66 | 93893.14 | 87.3 | 0 |
+| `ngram_k1` (adaptive) | 1,189,553 | 3.79 | 3.7287 | 23.48 | 23.47 | 53.93 | 0 |
+| `ngram_k2` (adaptive) | 987,159 | 4.56 | 3.0943 | 21.43 | 22.28 | 61.9 | 0 |
+| `ngram_k3` (adaptive) | 803,107 | 5.61 | 2.5173 | 21.15 | 22.38 | 87.71 | 0 |
+| `ngram_k4` (adaptive) | 703,904 | 6.40 | 2.2064 | 12.42 | 18.44 | 182.94 | 0 |
+| `ngram_k5` (adaptive) | 662,261 | 6.80 | 2.0759 | 20.48 | 21.53 | 406.81 | 0 |
+| `ngram_k6` (adaptive) | 652,201 | 6.91 | 2.0443 | 17.57 | 20.63 | 790.3 | 0 |
+| `ngram_primed_k5` (optional) | 604,113 | 7.46 | 1.8936 | 11.84 | 8.86 | 545.14 | 12,925,964 |
+| `transformer_ctx64` | 509,772 | 8.84 | 1.5979 | 0.98 | 0.7 | 672.61 | 7,365,722 |
+| `transformer_ctx256` | 466,543 | 9.66 | 1.4624 | 0.77 | 0.76 | 680.62 | 7,365,722 |
+| `mixture_ctx256` (optional) | 466,701 | 9.65 | 1.4629 | 0.63 | 0.76 | 1031.65 | 7,365,722 |
+
+Highlights:
+- Pure adaptive `ngram_k5` (`2.0759 bpc`) and `ngram_k6` (`2.0443 bpc`) beat both `bzip2 -9` (`2.3823 bpc`) and `xz -9e` (`2.3573 bpc`) without external weights.
+- `transformer_ctx256` (`1,840,512` parameters) achieves **`1.4624 bpc`** (**9.66x** ratio), reducing bit rate by **28.5%** relative to best adaptive `ngram_k6` (`2.0443 bpc`) and **38.0%** relative to `xz -9e`.
+
+---
+
+## Quickstart & CLI Usage
+
+### 1. Environment Setup
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+pip install --no-deps -e .
+python scripts/check_env.py
+```
+
+### 2. Compress and Decompress Files (`urducomp`)
+
+```bash
+# Adaptive Witten-Bell n-gram (order 5, zero external weights required)
+urducomp compress --model ngram --order 5 input.txt out.uc
+urducomp decompress out.uc recovered.txt
+
+# Character Transformer (context 256, deterministic CPU float32 inference)
+urducomp compress --model transformer --checkpoint models/transformer_ctx256.pt --vocab models/vocab.json input.txt out.uc
+urducomp decompress out.uc recovered.txt
+
+# Optional Log-Linear Mixture (Transformer + Adaptive N-gram)
+urducomp compress --model mixture --order 5 --checkpoint models/transformer_ctx256.pt --vocab models/vocab.json input.txt out.uc
+urducomp decompress out.uc recovered.txt
+
+# Order-0 baseline
+urducomp compress --model order0 --vocab models/vocab.json input.txt out.uc
+urducomp decompress out.uc recovered.txt
+
+# Verify exact identity
+sha256sum input.txt recovered.txt
+```
+
+### 3. Live Side-by-Side Demo
+
+```bash
+python scripts/demo.py
+# Or pass custom Urdu text / file:
+python scripts/demo.py --text "پاکستان میں اردو کمپریشن کا تجربہ کامیاب رہا۔"
+python scripts/demo.py --file data/edge_cases/04_mixed_urdu_english.txt
+```
+
+---
+
+## Reproducing Data, Training & Benchmarks
+
+### Download & Prepare Public Corpora (Only if Regenerating From Raw)
+
+Sources documented in [data/SOURCES.md](data/SOURCES.md): Urdu News Dataset 1M (`10.17632/834vsxnb99.4`) and Urdu Wikipedia (`urwiki-20261201-pages-articles.xml.bz2`).
+
+```bash
+make data         # Downloads raw data, builds train/val/test splits + edge cases, checks SPLITS.sha256
+make baselines    # Runs gzip -9, bzip2 -9, xz -9e on val and test splits
+```
+
+### Train Models From Scratch (Optional — Pre-Trained From-Scratch Checkpoints Included in `models/`)
+
+```bash
+python scripts/build_vocab.py --train-file data/processed/train/train_combined.txt --out models/vocab.json
+python scripts/prime_ngram.py --train-file data/processed/train/train_combined.txt --vocab models/vocab.json --out models/ngram_primed_k5.ucng
+
+# GPU training (~49 min for ctx=256 and ~12 min for ctx=64 on RTX 4050)
+python -u scripts/train_transformer.py --ctx 256 --out-ckpt models/transformer_ctx256.pt --history-prefix results/train_ctx256
+python -u scripts/train_transformer.py --ctx 64  --out-ckpt models/transformer_ctx64.pt  --history-prefix results/train_ctx64
+```
+
+### Verify Tests, Lint, Determinism & Full Evaluation Tables
+
+```bash
+make test         # pytest --cov=urducomp --cov-report=term-missing (96% coverage, 15,000 Hypothesis fuzz cases)
+make lint         # ruff check . && ruff format --check .
+make reproduce    # Re-runs SPLITS verification, baselines, full held-out benchmark, determinism check, plots, and verify_report.py
+```
+
+---
+
+## Repository Structure
+
+```text
+urducomp/
+  coder.py         # 32-bit integer arithmetic coder + shared deterministic quantize_probs
+  vocab.py         # Training-only vocabulary + lossless UTF-8 / invalid-byte ESCAPE coding
+  container.py     # Binary .uc header (magic, version, model_id, model_hash, len, SHA-256)
+  ngram.py         # Adaptive & optional primed Witten-Bell order-k PPM-style predictor
+  transformer.py   # From-scratch RoPE decoder-only transformer + deterministic CPU KV cache
+  mixture.py       # Log-linear mixture of transformer and adaptive n-gram
+  cli.py           # End-to-end urducomp CLI (compress / decompress)
+scripts/           # Data prep, vocab, priming, training, determinism check, benchmark, plot, demo, report audit
+tests/             # Pytest + Hypothesis fuzzing across coder, n-gram, transformer, mixture, scripts
+data/              # Raw downloads (git-ignored), train/val/test splits, SPLITS.sha256, 11 edge_cases/
+models/            # vocab.json, ngram_primed_k5.ucng, transformer_ctx64.pt, transformer_ctx256.pt
+results/           # Benchmark JSON/CSV outputs, training curves, determinism & edge-case reports
+docs/              # Proposal PDF, REPORT.md, figures/*.png
+```
+
+See [docs/REPORT.md](docs/REPORT.md) for full methodology, ablations, fair cost/breakeven analysis, determinism audit, and limitations.

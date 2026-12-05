@@ -133,3 +133,25 @@ Total Score: 45/100
 | 9 | Report and docs | FAIL | 0 | 10 | `README.md` & `docs/REPORT.md` pending M6 |
 
 Total Score: 80/100
+
+---
+
+## M6 Checkpoint (2026-12-06)
+
+| #  | Criterion | Status | Score | Weight | Evidence |
+|----|-----------|--------|-------|--------|----------|
+| G1 | Losslessness | PASS | 0 | GATE | `52/52` held-out test (`results/benchmark_test.json`) + `55/55` edge cases (`results/edge_case_roundtrips.json`) + `15,000` Hypothesis fuzz cases (`pytest`) + live `scripts/demo.py` (`7/7` match) |
+| G2 | From-scratch rule | PASS | 0 | GATE | `grep -rnE ... urducomp/` = 0 matches; zero pretrained weights/tokenizers/compression libs |
+| G3 | Determinism | PASS | 0 | GATE | `results/determinism_check.json` & `results/determinism_check_ctx64.json` (`100.0%` over `10,000` positions; `5/5` subprocess decodes) |
+| G4 | No test leakage | PASS | 0 | GATE | `sha256sum -c data/SPLITS.sha256` = 10/10 `OK`; zero `processed/test` reads in training/vocab/priming |
+| 1 | Coder efficiency | PASS | 10 | 10 | `max coder_overhead_pct = 0.0006%` (`results/benchmark_test.json`) |
+| 2 | n-gram beats classical | PASS | 15 | 15 | `ngram_k6` = `2.0443 bpc`, `ngram_k5` = `2.0759 bpc` vs `bzip2 -9` = `2.3823 bpc`, `xz -9e` = `2.3573 bpc` (`test_combined.txt`) |
+| 3 | Transformer quality | PASS | 20 | 20 | `transformer_ctx256` = `1.4624 bpc` (`9.66x`), 28.5% lower than `ngram_k6` (`2.0443 bpc`), beating `ngram_primed_k5` (`1.8936 bpc`) |
+| 4 | Full evaluation table | PASS | 10 | 10 | `results/benchmark_test.json`, `results/benchmark_test.csv`, `results/fair_comparison.json` |
+| 5 | Ablations | PASS | 10 | 10 | `results/ablations.json` (`ngram k=1..6`, `transformer ctx 64 vs 256`) + `docs/figures/*.png` |
+| 6 | Tests and code quality | PASS | 10 | 10 | `.venv/bin/pytest --cov=urducomp`: `30 passed`, `96%` coverage; `ruff check .` & `ruff format --check .` clean |
+| 7 | CLI and demo | PASS | 10 | 10 | End-to-end `urducomp` CLI verified (`tests/test_ngram_cli.py`, `tests/test_scripts_and_coverage.py`) + `.venv/bin/python scripts/demo.py` verified (`SHA-256 match ✔` for all 7 methods) |
+| 8 | Reproducibility | FAIL | 0 | 5 | `Makefile` `reproduce` target ready; clean-clone + fresh venv + `pytest` + `make reproduce` audit pending M7 |
+| 9 | Report and docs | PASS | 10 | 10 | Complete `README.md` & `docs/REPORT.md` (proposal sections, not-encryption notice, figures, ablations, cost analysis); `.venv/bin/python scripts/verify_report.py` passed (`0` mismatches vs `results/*.json`) |
+
+Total Score: 95/100
