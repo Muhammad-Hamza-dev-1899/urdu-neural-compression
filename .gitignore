@@ -1,0 +1,30 @@
+# Virtual environments & caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+dist/
+build/
+.pytest_cache/
+.ruff_cache/
+.hypothesis/
+.coverage
+htmlcov/
+.tmp*/
+.verify_clone/
+
+# Large datasets & raw downloads (never commit datasets)
+data/raw/
+data/processed/
+
+# Logs & temporary compressed files
+*.log
+results/*.log
+*.uc
+
+# Large checkpoints (> 50 MB guard)
+*.safetensors
+*.ckpt
