@@ -1,7 +1,7 @@
 # Project Progress — UrduComp
 
 ## Active Milestone
-**M3: Adaptive N-Gram Model & CLI** (completed) → advancing to **M4: Character Transformer**.
+**M4: Character Transformer** (completed) → advancing to **M5: Evaluation & Ablation**.
 
 ---
 
@@ -26,3 +26,17 @@
   1. Run `context-sync` and `ml-experiment-runner` pre-flight check (CUDA, RTX 4050 VRAM) + mandatory 1-epoch synchronous smoke test (`scripts/train_transformer.py --smoke-test`).
   2. Train primary character transformer (`ctx=256`, ~1.8–2.5M params) and ablation transformer (`ctx=64`, matched architecture/hyperparameters) on RTX 4050 GPU, selecting best checkpoints strictly by `val_bpc`.
   3. Verify Gate `G3` determinism (`scripts/verify_determinism.py`: 5/5 separate-process decodes + 10,000-position quantized frequency parity) and `>= 5,000` Hypothesis fuzz cases.
+
+## M4: Character Transformer (2026-12-06)
+- **Done:**
+  - Implemented from-scratch RoPE decoder-only `CharTransformerLM`, deterministic CPU `float32` KV-cached `TransformerPredictor`, and optional log-linear `MixturePredictor` (`urducomp/transformer.py`, `urducomp/mixture.py`), integrated into `urducomp/cli.py`.
+  - Trained matched `1,840,512`-parameter (`4` layers, `d_model=192`, `4` heads, `d_ff=768`, `dropout=0.05`) transformers strictly from scratch on RTX 4050 GPU (`12 epochs x 2,000 steps`, `batch=128`, `lr=1.5e-3`):
+    - `ctx=256` (`models/transformer_ctx256.pt`, `7.3 MB`): `best_val_bpc = 1.58708` (`results/train_ctx256.json`), > 26% improvement over adaptive n-gram (`2.1562 bpc` on `val_combined.txt`, `2.1122 bpc` on `val_news.txt`) and ahead of primed `k5` (`1.8951 bpc`).
+    - `ctx=64` ablation (`models/transformer_ctx64.pt`, `7.3 MB`): `best_val_bpc = 1.78579` (`results/train_ctx64.json`).
+  - Verified Gate `G3` (`results/determinism_check.json`, `results/determinism_check_ctx64.json`): `100.0%` exact integer frequency table parity over `10,000` positions and `5/5` fresh subprocess decodes SHA-256 matching across 4 test/edge-case files.
+  - Verified `44/44` edge-case round-trips (`results/m4_edge_cases.json`), fixed CLI metadata resolution for `mixture` (`urducomp/cli.py`), and confirmed `30 passed` (`96%` coverage) with clean `ruff check` & `ruff format --check`.
+- **Failed / Blockers:** None (Gate `G1` awaits full held-out `test` split round-trip evaluation in M5).
+- **Next 3 Actions:**
+  1. Run `context-sync` + `benchmark-and-report`, ensure `Makefile` matches benchmark CLI flags (`--include-mixture`), and run `scripts/benchmark.py` on held-out `data/processed/test/` + `data/edge_cases/`.
+  2. Generate publication plots under `docs/figures/` via `scripts/plot_results.py`.
+  3. Complete M5 `gate-audit` (`G1`–`G4` all PASS) & `milestone-checkpoint` commit.

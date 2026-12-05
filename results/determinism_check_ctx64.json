@@ -1,0 +1,38 @@
+{
+  "checkpoint": "models/transformer_ctx64.pt",
+  "freq_parity": {
+    "positions_checked": 10000,
+    "exact_match_pct": 100.0,
+    "escape_id": 0
+  },
+  "subprocess_determinism": [
+    {
+      "file": "data/processed/val/val_news.txt",
+      "bytes_tested": 8192,
+      "orig_sha256": "ed0fc9e98ea7b77f0c5cef650478091d0bc423249ca45bc6a5f8829b2a0c62a3",
+      "subprocess_matches": 5,
+      "runs": 5
+    },
+    {
+      "file": "data/edge_cases/04_mixed_urdu_english.txt",
+      "bytes_tested": 185,
+      "orig_sha256": "daa1e3d3c009110c96a60483599a49f7966f0354ec34009dfefefddc4be4bcfd",
+      "subprocess_matches": 5,
+      "runs": 5
+    },
+    {
+      "file": "data/edge_cases/07_zwnj_zwj.txt",
+      "bytes_tested": 172,
+      "orig_sha256": "47a46c4dbad7dfb4d0f882b4235d38de18bf60ad89721233286a6e85899960f8",
+      "subprocess_matches": 5,
+      "runs": 5
+    },
+    {
+      "file": "data/edge_cases/10_invalid_utf8.bin",
+      "bytes_tested": 68,
+      "orig_sha256": "e6940e941f78abdf7d341f3f6cf693d563125509f61d5b4f2b02174419885922",
+      "subprocess_matches": 5,
+      "runs": 5
+    }
+  ]
+}

@@ -89,3 +89,25 @@ Total Score: 10/100
 | 9 | Report and docs | FAIL | 0 | 10 | Pending M6 |
 
 Total Score: 15/100
+
+---
+
+## M4 Checkpoint (2026-12-06)
+
+| #  | Criterion | Status | Score | Weight | Evidence |
+|----|-----------|--------|-------|--------|----------|
+| G1 | Losslessness | FAIL | 0 | GATE | `order0`, `ngram_k5`, `transformer_ctx64`, `transformer_ctx256` pass 44/44 edge cases (`results/m4_edge_cases.json`), `val_news`/`val_combined`, and 15,000 Hypothesis fuzz cases (`tests/test_coder.py`, `tests/test_ngram_cli.py`, `tests/test_transformer.py`); held-out `test` split round-trip sweep pending M5 |
+| G2 | From-scratch rule | PASS | 0 | GATE | `grep -rnE ... urducomp/` returned 0 matches; 0 pretrained references in `scripts/`, `pyproject.toml`, `requirements.txt` |
+| G3 | Determinism | PASS | 0 | GATE | `enforce_cpu_determinism()` (`torch.set_num_threads(1)`, `torch.use_deterministic_algorithms(True)`, CPU `float32`, `eval()`): `results/determinism_check.json` & `results/determinism_check_ctx64.json` show `100.0%` exact parity across `10,000` positions and `5/5` fresh subprocess decodes matching SHA-256 on 4 files |
+| G4 | No test leakage | PASS | 0 | GATE | `sha256sum -c data/SPLITS.sha256` = 10/10 `OK`; zero `processed/test` reads during vocab building, training, or checkpoint selection |
+| 1 | Coder efficiency | PASS | 10 | 10 | Order-0 `1e-6` rel err (`results/m2_coder_check.json`); n-gram `<= 2e-6` (`results/m3_val_ngram.json`); shared `quantize_probs` (`sum <= 65536`) |
+| 2 | n-gram beats classical | FAIL | 0 | 15 | Beats classical on `val_news` (`2.1122` vs `2.4229`/`2.4700` bpc) & `val_wiki`; held-out `test` verification pending M5 |
+| 3 | Transformer quality | PASS | 20 | 20 | `models/transformer_ctx256.pt` (`1,840,512` params, from-scratch RoPE transformer, 12 epochs GPU) achieved `best_val_bpc = 1.58708` (`results/train_ctx256.json`), beating adaptive n-gram (`val_combined` `2.1562`, `val_news` `2.1122`) and primed `k5` (`1.8951`); `ctx=64` ablation achieved `1.78579` (`results/train_ctx64.json`) |
+| 4 | Full evaluation table | FAIL | 0 | 10 | Pending M5 |
+| 5 | Ablations | FAIL | 0 | 10 | `ctx=64` (`1.78579` val bpc) & `ctx=256` (`1.58708` val bpc) trained identically (`1,840,512` params); held-out `test` n-gram `k=1..6` and `ctx=64 vs 256` evaluation pending M5 |
+| 6 | Tests and code quality | PASS | 10 | 10 | `.venv/bin/pytest --cov=urducomp`: `30 passed`, `96%` coverage; `ruff check .` & `ruff format --check .` clean (0 issues) |
+| 7 | CLI and demo | PASS (PARTIAL) | 5 | 10 | `urducomp compress/decompress` supports `order0`, `ngram`, `transformer`, `mixture` (with model-hash check); `scripts/demo.py` verification pending M6 |
+| 8 | Reproducibility | FAIL | 0 | 5 | Pending M6/M7 |
+| 9 | Report and docs | FAIL | 0 | 10 | Pending M6 |
+
+Total Score: 45/100

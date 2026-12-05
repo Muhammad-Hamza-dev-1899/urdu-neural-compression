@@ -95,6 +95,25 @@ def build_predictor(
         predictor, m_hash, cfg = TransformerPredictor.from_checkpoint(checkpoint_path, vocab)
         return predictor, m_hash, cfg, predictor.max_context
 
+    if model_id == "mixture":
+        if checkpoint_path is None:
+            raise ValueError("--checkpoint is required when using --model mixture")
+        from urducomp.mixture import MixturePredictor
+        from urducomp.transformer import TransformerPredictor
+
+        tf_pred, tf_hash, tf_cfg = TransformerPredictor.from_checkpoint(checkpoint_path, vocab)
+        ng_pred = WittenBellNgramModel(
+            vocab_size=vocab.vocab_size, order=order, exclusion=exclusion
+        )
+        mix = MixturePredictor(tf_pred, ng_pred)
+        cfg = {
+            "transformer": tf_cfg,
+            "ngram": ng_pred.config_dict(),
+            "vocab_sha256": vocab.sha256(),
+        }
+        m_hash = compute_model_hash("mixture", cfg, extra_bytes=tf_hash)
+        return mix, m_hash, cfg, mix.max_context
+
     raise ValueError(f"Unsupported model: {model_id}")
 
 
@@ -170,8 +189,13 @@ def decompress_file(
         v_path = Path(meta["vocab_path"]) if meta.get("vocab_path") else DEFAULT_VOCAB_PATH
         vocab = Vocab.load(v_path)
 
-    order = order_override if order_override is not None else int(meta.get("order", 5))
-    exclusion = bool(meta.get("exclusion", True))
+    ngram_meta = meta.get("ngram") if isinstance(meta.get("ngram"), dict) else {}
+    order = (
+        order_override
+        if order_override is not None
+        else int(meta.get("order", ngram_meta.get("order", 5)))
+    )
+    exclusion = bool(meta.get("exclusion", ngram_meta.get("exclusion", True)))
     primed_path = (
         primed_override
         if primed_override is not None
@@ -219,7 +243,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_comp = sub.add_parser("compress", help="Compress a file to .uc container.")
     p_comp.add_argument(
         "--model",
-        choices=["order0", "ngram", "transformer"],
+        choices=["order0", "ngram", "transformer", "mixture"],
         default="ngram",
         help="Predictor model type (default: ngram).",
     )
@@ -234,7 +258,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_dec = sub.add_parser("decompress", help="Decompress a .uc container and verify SHA-256.")
     p_dec.add_argument(
         "--model",
-        choices=["order0", "ngram", "transformer"],
+        choices=["order0", "ngram", "transformer", "mixture"],
         default=None,
         help="Optional explicit model ID (verified against header).",
     )
