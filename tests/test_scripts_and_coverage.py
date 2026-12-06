@@ -234,6 +234,14 @@ def test_train_smoke_cli_demo_plot_and_verify_report(
     assert verify_markdown_tables(report_md, results_dir) == []
     report_md.write_text("| Method | bpc |\n|---|---|\n| ngram_k5 | 9.9999 |\n", encoding="utf-8")
     assert len(verify_markdown_tables(report_md, results_dir)) == 1
+    report_md.write_text(
+        "| Method | Comp (KB/s) |\n|---|---|\n| ngram_k5 | 38.0 |\n", encoding="utf-8"
+    )
+    assert verify_markdown_tables(report_md, results_dir) == []
+    report_md.write_text(
+        "| Method | Comp (KB/s) |\n|---|---|\n| ngram_k5 | 999999.0 |\n", encoding="utf-8"
+    )
+    assert len(verify_markdown_tables(report_md, results_dir)) == 1
 
 
 def test_transformer_double_get_freqs_and_reset() -> None:

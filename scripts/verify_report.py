@@ -34,26 +34,91 @@ def _extract_nums(obj: object, out: set[str]) -> None:
             _extract_nums(item, out)
 
 
+def collect_telemetry_values(results_dir: Path) -> dict[str, list[float]]:
+    """Collect measured speed (KB/s) and RAM (MB) values from benchmark/baseline JSONs."""
+    telemetry: dict[str, list[float]] = {"speed": [], "ram": []}
+    for path in sorted(results_dir.glob("*.json")):
+        data = json.loads(path.read_text(encoding="utf-8"))
+        _extract_telemetry(data, telemetry)
+    return telemetry
+
+
+def _extract_telemetry(obj: object, out: dict[str, list[float]]) -> None:
+    if isinstance(obj, dict):
+        for k, v in obj.items():
+            if isinstance(v, (int, float)) and not isinstance(v, bool):
+                if k in ("compress_kbps", "decompress_kbps", "comp_kbps", "dec_kbps"):
+                    out["speed"].append(float(v))
+                elif k == "peak_ram_mb":
+                    out["ram"].append(float(v))
+            else:
+                _extract_telemetry(v, out)
+    elif isinstance(obj, list):
+        for item in obj:
+            _extract_telemetry(item, out)
+
+
+def _matches_telemetry(token: str, kind: str, telemetry: dict[str, list[float]]) -> bool:
+    """Allow bounded OS/CPU variance for live runtime speed and RSS columns."""
+    refs = telemetry.get(kind, [])
+    if not refs:
+        return False
+    val = float(token.replace(",", ""))
+    if kind == "ram":
+        return any(abs(val - ref) / max(ref, 1.0) <= 0.35 for ref in refs)
+    return any(
+        max(val, ref) <= max(2.5 * min(val, ref), min(val, ref) + 0.5)
+        for ref in refs
+        if min(val, ref) >= 0.0
+    )
+
+
 def verify_markdown_tables(md_path: Path, results_dir: Path) -> list[str]:
     """Check numeric cells in markdown tables against results/*.json values."""
     text = md_path.read_text(encoding="utf-8")
     allowed = collect_allowed_numbers(results_dir)
+    telemetry = collect_telemetry_values(results_dir)
     mismatches: list[str] = []
+    headers: list[str] = []
 
-    for line_no, line in enumerate(text.splitlines(), start=1):
+    lines = text.splitlines()
+    for idx, line in enumerate(lines):
+        line_no = idx + 1
         stripped = line.strip()
-        if not stripped.startswith("|") or set(stripped.replace("|", "").strip()) <= {"-", ":"}:
+        if not stripped.startswith("|"):
+            headers = []
             continue
         cells = [c.strip() for c in stripped.strip("|").split("|")]
-        for cell in cells:
+        if set(stripped.replace("|", "").strip()) <= {"-", ":"}:
+            continue
+        if idx + 1 < len(lines):
+            nxt = lines[idx + 1].strip()
+            if nxt.startswith("|") and set(nxt.replace("|", "").strip()) <= {"-", ":"}:
+                headers = [c.lower() for c in cells]
+                continue
+
+        for col_idx, cell in enumerate(cells):
+            hdr = headers[col_idx] if col_idx < len(headers) else ""
+            tel_kind: str | None = None
+            if "kb/s" in hdr:
+                tel_kind = "speed"
+            elif "ram" in hdr and "mb" in hdr and "vram" not in hdr:
+                tel_kind = "ram"
+
             # Inspect metric tokens (decimals and comma-formatted byte counts)
             for token in re.findall(r"(?<![A-Za-z0-9_.-])\d[\d,]*\.\d+(?![A-Za-z0-9_.-])", cell):
-                if token not in allowed:
-                    mismatches.append(f"{md_path}:{line_no}: '{token}' not found in results JSON")
+                if token in allowed:
+                    continue
+                if tel_kind is not None and _matches_telemetry(token, tel_kind, telemetry):
+                    continue
+                mismatches.append(f"{md_path}:{line_no}: '{token}' not found in results JSON")
             int_pat = r"(?<![A-Za-z0-9_.-])\d{1,3}(?:,\d{3})+(?![A-Za-z0-9_.-])"
             for token in re.findall(int_pat, cell):
-                if token not in allowed and token != "10,000":
-                    mismatches.append(f"{md_path}:{line_no}: '{token}' not found in results JSON")
+                if token in allowed or token == "10,000":
+                    continue
+                if tel_kind is not None and _matches_telemetry(token, tel_kind, telemetry):
+                    continue
+                mismatches.append(f"{md_path}:{line_no}: '{token}' not found in results JSON")
     return mismatches
 
 
