@@ -155,3 +155,25 @@ Total Score: 80/100
 | 9 | Report and docs | PASS | 10 | 10 | Complete `README.md` & `docs/REPORT.md` (proposal sections, not-encryption notice, figures, ablations, cost analysis); `.venv/bin/python scripts/verify_report.py` passed (`0` mismatches vs `results/*.json`) |
 
 Total Score: 95/100
+
+---
+
+## M7 Checkpoint (2026-12-06)
+
+| #  | Criterion | Status | Score | Weight | Evidence |
+|----|-----------|--------|-------|--------|----------|
+| G1 | Losslessness | PASS | 0 | GATE | `52/52` held-out test (`results/benchmark_test.json`) + `55/55` edge cases (`results/edge_case_roundtrips.json`) + `15,000` Hypothesis fuzz cases (`30 passed`) + `7/7` live `scripts/demo.py` match SHA-256 |
+| G2 | From-scratch rule | PASS | 0 | GATE | `grep -rnE ... urducomp/` returned 0 matches (`G2_0_MATCHES_OK`); 0 pretrained weights/tokenizers or compression libraries |
+| G3 | Determinism | PASS | 0 | GATE | `results/determinism_check.json` & `results/determinism_check_ctx64.json` (`100.0%` over `10,000` positions; `5/5` fresh subprocess decodes SHA-256 match); reproduced identically in clean clone |
+| G4 | No test leakage | PASS | 0 | GATE | `sha256sum -c data/SPLITS.sha256` = 10/10 `OK`; regenerated clean-clone splits match frozen hashes; zero `processed/test` reads in training/vocab/priming |
+| 1 | Coder efficiency | PASS | 10 | 10 | `max coder_overhead_pct = 0.0006%` (`<= 0.5%`) across all held-out `test` runs (`results/benchmark_test.json`) |
+| 2 | n-gram beats classical | PASS | 15 | 15 | `ngram_k6` = `2.0443 bpc`, `ngram_k5` = `2.0759 bpc` vs `bzip2 -9` = `2.3823 bpc`, `xz -9e` = `2.3573 bpc` (`test_combined.txt`) |
+| 3 | Transformer quality | PASS | 20 | 20 | `transformer_ctx256` = `1.4624 bpc` (`9.66x`), 28.5% lower than `ngram_k6` (`2.0443 bpc`) and ahead of `ngram_primed_k5` (`1.8936 bpc`), clearing `>= 10%` stretch target |
+| 4 | Full evaluation table | PASS | 10 | 10 | `results/benchmark_test.json`, `results/benchmark_test.csv`, `results/fair_comparison.json` |
+| 5 | Ablations | PASS | 10 | 10 | `results/ablations.json` (`ngram k=1..6`, `transformer ctx 64 vs 256`) + 5 PNG plots in `docs/figures/` |
+| 6 | Tests and code quality | PASS | 10 | 10 | `.venv/bin/pytest --cov=urducomp`: `30 passed`, `96%` coverage; `ruff check .` & `ruff format --check .` clean (`35 files`) |
+| 7 | CLI and demo | PASS | 10 | 10 | `urducomp compress/decompress` CLI verified for `order0`, `ngram`, `transformer`, `mixture`; `scripts/demo.py` verified (`SHA-256 match ✔` across 7 methods) |
+| 8 | Reproducibility | PASS | 5 | 5 | Clean clone `git clone . .verify_clone` -> fresh venv -> `make lint && make test` (`30 passed`, `96%`) -> `make reproduce` (`SPLITS.sha256` match, `52/52` held-out deterministic byte/bpc/ratio match, `verify_report.py` 0 mismatches) -> `make demo` exited `0` |
+| 9 | Report and docs | PASS | 10 | 10 | `README.md` & `docs/REPORT.md` complete; `scripts/verify_report.py` passed (`0` mismatches vs `results/*.json`) |
+
+Total Score: 100/100

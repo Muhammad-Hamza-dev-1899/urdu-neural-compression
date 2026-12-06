@@ -1,7 +1,7 @@
 # Project Progress — UrduComp
 
 ## Active Milestone
-**M6: Demo, Docs & Final Report** (completed) → advancing to **M7: Final Clean-Clone Verification & Audit**.
+**M7: Final Clean-Clone Verification & Audit** (completed — **ALL GATES PASS, 100/100**).
 
 ---
 
@@ -67,3 +67,12 @@
   1. Perform clean-clone verification (`git clone . .verify_clone`) inside workspace, create fresh `.venv`, install `requirements.txt` + package, and run `pytest` and `make reproduce`.
   2. Independently run full `gate-audit` (`G1`–`G4`), verify `scripts/verify_report.py`, and remove temporary `.verify_clone`.
   3. Record final M7 score (`100/100`, all `4/4` gates PASS) in `EVAL.md` and `PROGRESS.md`, and create final M7 commit.
+
+## M7: Final Clean-Clone Verification & Audit (2026-12-06)
+- **Done:**
+  - Verified clean repository clone (`git clone . .verify_clone`) -> fresh `.venv` (`pip install -r requirements.txt && pip install --no-deps -e .`) -> `make lint` (`All checks passed!`) -> `make test` (`30 passed`, `96%` coverage).
+  - Updated `scripts/verify_report.py` (`cd0e1ad`) so speed (`KB/s`) and RAM (`MB`) runtime telemetry tolerate bounded execution variance across runs/machines while keeping strict exact equality for all deterministic columns (`compressed_bytes`, `bpc`, `ratio`, `fair_comparison`, `data_stats`, `ablations`).
+  - Re-ran end-to-end clean-clone `make lint && make test && make reproduce && make demo` on commit `cd0e1ad`: exited `0`, regenerated splits matched `data/SPLITS.sha256`, `52/52` held-out benchmark rows + `fair_comparison.json` + `data_stats.json` reproduced identically against committed `results/`, `verify_determinism.py` passed (`100.0%`, `5/5`), `verify_report.py` passed (`0` mismatches), and `make demo` verified `7/7` `SHA-256 match ✔`.
+  - Removed temporary `.verify_clone/` and ran final main-workspace gate audit (`G1`–`G4` PASS), `.venv/bin/pytest --cov=urducomp` (`30 passed`, `96%` coverage), and `ruff check . && ruff format --check .` clean.
+- **Failed / Blockers:** None. Project DONE (`4/4` Gates PASS, `100/100`).
+- **Next 3 Actions:** None — all milestones M0–M7 complete.
