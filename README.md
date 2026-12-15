@@ -21,6 +21,10 @@ so compressed size equals model cross-entropy.
 - Bits/char excludes model size. With the INT8 model counted, it beats bzip2 only on corpora above ~28 MB.
 - Neural coding runs at KB/s, so it's for evaluation and offline use, not real-time compression.
 
+## Development process
+I wrote the proposal, the constraints and the evaluation gates, used AI coding assistants for implementation, and checked the results myself.
+Planning notes and assistant instructions are in [docs/process/](docs/process/); `make test` and `make reproduce` re-run the checks.
+
 # UrduComp — Learned Lossless Compression for Urdu Text
 
 **CS-272 Artificial Intelligence (Fall 2026) · Author: Muhammad Hamza**
@@ -87,7 +91,7 @@ Held-out test results (`results/extensions_summary.json`; 12/12 runs SHA-256 ver
 
 The extensions help most on Wikipedia text and are roughly neutral on news. The int8 model costs 0.06% more bits and cuts the size at which the transformer beats `bzip2 -9` from 111.3 MB to 28.7 MB of text.
 
-All extension hyperparameters were chosen on `data/processed/val` only (`results/tuning/`). Run everything with `make extensions`. See [docs/REPORT.md](docs/REPORT.md) (draft v2) and the independent code review in [docs/REVIEW.md](docs/REVIEW.md).
+All extension hyperparameters were chosen on `data/processed/val` only (`results/tuning/`). Run everything with `make extensions`. See [docs/REPORT.md](docs/REPORT.md) (draft v2) and the AI-assisted code review in [docs/process/REVIEW.md](docs/process/REVIEW.md).
 
 ```bash
 # Online learning + int8 weights
@@ -199,7 +203,7 @@ tests/             # Pytest + Hypothesis fuzzing across coder, n-gram, transform
 data/              # Raw downloads (git-ignored), train/val/test splits, SPLITS.sha256, 11 edge_cases/
 models/            # vocab.json, ngram_primed_k5.ucng, transformer_ctx64.pt, transformer_ctx256.pt
 results/           # Benchmark JSON/CSV outputs, training curves, determinism & edge-case reports
-docs/              # Proposal PDF, REPORT.md, figures/*.png
+docs/              # Proposal PDF, REPORT.md, figures/*.png, process/ (development records)
 ```
 
 See [docs/REPORT.md](docs/REPORT.md) for full methodology, ablations, fair cost/breakeven analysis, determinism audit, and limitations.

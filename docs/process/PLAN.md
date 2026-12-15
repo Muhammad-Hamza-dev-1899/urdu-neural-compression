@@ -1,7 +1,7 @@
 # Project Plan — Learned Lossless Compression for Urdu Text
 
 **Course:** CS-272 Artificial Intelligence, Fall 2026  
-**Proposal:** [docs/Urdu_Compression_Project_Proposal.pdf](docs/Urdu_Compression_Project_Proposal.pdf)  
+**Proposal:** [docs/Urdu_Compression_Project_Proposal.pdf](../Urdu_Compression_Project_Proposal.pdf)  
 **Target DONE Rule:** Gates `G1`–`G4` all `PASS`, weighted score `>= 90/100`, no criterion `< 50%` of weight.
 
 ---

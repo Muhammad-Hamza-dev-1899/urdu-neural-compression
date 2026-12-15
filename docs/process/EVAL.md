@@ -180,7 +180,7 @@ Total Score: 100/100
 
 ## M8 Checkpoint (2026-12-11): Independent review & extensions
 
-Self-assessed against the same rubric (see [docs/REVIEW.md](docs/REVIEW.md) R12 on self-scoring). The M7 inaccuracies found in the review (R1–R5, R11) are corrected in `docs/REPORT.md` v2.
+Self-assessed against the same rubric (see [docs/REVIEW.md](REVIEW.md) R12 on self-scoring). The M7 inaccuracies found in the review (R1–R5, R11) are corrected in `docs/REPORT.md` v2.
 
 | #  | Criterion | Status | Score | Weight | Evidence |
 |----|-----------|--------|-------|--------|----------|

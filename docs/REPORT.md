@@ -446,9 +446,9 @@ python scripts/summarize_extensions.py && python scripts/plot_extensions.py
 python scripts/surprisal_map.py --adapt-lr 3e-5 && python scripts/build_surprisal_page.py
 ```
 
-### Appendix B: Independent review
+### Appendix B: AI-assisted review
 
-An independent review of the M0–M7 implementation is in [REVIEW.md](REVIEW.md). It
+An AI-assisted review of the M0–M7 implementation is in [process/REVIEW.md](process/REVIEW.md). It
 recorded 12 findings: 3 medium (escape-estimator naming, the mixture gradient, cross-machine
 determinism) and 9 low or informational. None affected losslessness. All are addressed in
 this version or documented as limitations.

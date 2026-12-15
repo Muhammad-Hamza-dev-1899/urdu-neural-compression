@@ -59,7 +59,7 @@
 ## M6: Demo, Docs & Final Report (2026-12-06)
 - **Done:**
   - Verified live `.venv/bin/python scripts/demo.py` side-by-side output (`SHA-256 match ✔` across all 7 baselines/models on sample Urdu text).
-  - Authored complete [README.md](README.md) (setup, CLI quickstart, demo, corpus prep, training, `make reproduce`, summary table) and [docs/REPORT.md](docs/REPORT.md) (all proposal sections, ethics & "compression is not encryption" notice, corpus splits, held-out results, ablations, fair cost/breakeven analysis, determinism audit, limitations, future work, embedded plots).
+  - Authored complete [README.md](../../README.md) (setup, CLI quickstart, demo, corpus prep, training, `make reproduce`, summary table) and [docs/REPORT.md](../REPORT.md) (all proposal sections, ethics & "compression is not encryption" notice, corpus splits, held-out results, ablations, fair cost/breakeven analysis, determinism audit, limitations, future work, embedded plots).
   - Executed `scripts/verify_report.py`: confirmed 0 mismatches between `docs/REPORT.md` / `README.md` numeric tables and `results/*.json`.
   - Executed `.venv/bin/pytest --cov=urducomp`: `30 passed` (`96%` coverage) with clean `ruff check .` & `ruff format --check .`.
 - **Failed / Blockers:** None.
@@ -79,7 +79,7 @@
 
 ## M8: Independent Review & Extensions (2026-12-10)
 - **Done:**
-  - Independent review of M0–M7 ([docs/REVIEW.md](docs/REVIEW.md)): re-ran `pytest` (30 passed, 96%), `ruff`, `sha256sum -c data/SPLITS.sha256` (10/10), banned-import grep (0). 12 findings recorded; key ones: the n-gram escape is PPM-D (`discount=0.5`), not Witten-Bell; the scalar mixture gradient omits the log-partition term; the report's `w = 0.85` and "32-bit flush" are inaccurate; the int8 sizes were projections; cross-machine determinism is not guaranteed.
+  - Independent review of M0–M7 ([docs/REVIEW.md](REVIEW.md)): re-ran `pytest` (30 passed, 96%), `ruff`, `sha256sum -c data/SPLITS.sha256` (10/10), banned-import grep (0). 12 findings recorded; key ones: the n-gram escape is PPM-D (`discount=0.5`), not Witten-Bell; the scalar mixture gradient omits the log-partition term; the report's `w = 0.85` and "32-bit flush" are inaccurate; the int8 sizes were projections; cross-machine determinism is not guaranteed.
   - Extensions: online-learning transformer (`urducomp/adaptive.py`), gated product-of-experts mixture with the exact gradient (`urducomp/mixture.py`, `mode="gated"`; scalar mode verified byte-identical to M5), per-row int8 weights (`urducomp/quantize.py`; `7,644,421` B -> `1,896,807` B, 4.03x), parallel block coding (`urducomp/parallel.py`, CLI `--chunk-size/--jobs`), picklable predictor specs (`urducomp/factory.py`), interactive surprisal page (`docs/surprisal.html`).
   - Validation-only tuning (`results/tuning/`): selected online Adam lr `3e-5` + gated mixing lr `0.005` -> `1.56175` vs static `1.62558` val bpc (3.93% gain); lr `1e-3` diverges (`2.30584`).
   - Escape ablation (`results/ngram_smoothing_ablation.json`): PPM-D `2.1779` vs Witten-Bell `2.2016` val bpc -> PPM-D kept and now named correctly.

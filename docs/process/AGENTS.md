@@ -1,6 +1,6 @@
 # Workspace Rules — Learned Lossless Compression for Urdu Text
 
-Project specification: [docs/Urdu_Compression_Project_Proposal.pdf](docs/Urdu_Compression_Project_Proposal.pdf) and [ANTIGRAVITY_PROMPT.md](ANTIGRAVITY_PROMPT.md).
+Project specification: [docs/Urdu_Compression_Project_Proposal.pdf](../Urdu_Compression_Project_Proposal.pdf) and [ANTIGRAVITY_PROMPT.md](ANTIGRAVITY_PROMPT.md).
 Goal: build a byte-exact lossless Urdu text compressor (`urducomp/`) powered by models trained strictly from scratch (adaptive Witten-Bell n-gram and small character-level transformer) paired with a custom 32-bit integer arithmetic coder, achieving all 4 Gates (`G1`–`G4` = `PASS`) and score `>= 90/100` (with no criterion below half weight) in `EVAL.md`.
 
 ---
