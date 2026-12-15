@@ -1,3 +1,26 @@
+# Urdu Neural Compression
+
+Lossless compression of Urdu text with a character-level Transformer trained from scratch
+(no pretrained weights). The model's next-character probabilities drive a custom arithmetic coder,
+so compressed size equals model cross-entropy.
+
+## Results (4.5 MB held-out test set)
+
+| Method | Bits/char | vs. xz -9e |
+|---|---|---|
+| **Transformer + arithmetic coder (this repo)** | **1.46** | **~38% smaller** |
+| xz -9e | 2.36 | — |
+| bzip2 | 2.38 | — |
+| gzip | 3.42 | — |
+
+- Model: 1.84M parameters, 4 layers, 256-char context, trained on 102M characters (Urdu news + Wikipedia)
+- Every test file decompresses bit-exactly (SHA-256 verified), including mixed Urdu–English and ZWNJ/ZWJ edge cases
+- INT8 quantization: 4× smaller model at +0.001 bits/char
+
+## Limitations
+- Bits/char excludes model size. With the INT8 model counted, it beats bzip2 only on corpora above ~28 MB.
+- Neural coding runs at KB/s, so it's for evaluation and offline use, not real-time compression.
+
 # UrduComp — Learned Lossless Compression for Urdu Text
 
 **CS-272 Artificial Intelligence (Fall 2026) · Author: Muhammad Hamza**
