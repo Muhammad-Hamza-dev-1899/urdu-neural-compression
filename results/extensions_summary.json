@@ -1,0 +1,837 @@
+{
+  "test_total": {
+    "gzip -9": {
+      "compressed_bytes": 1092666,
+      "num_chars": 2552239,
+      "orig_bytes": 4505926,
+      "bpc": 3.425,
+      "ratio": 4.1238,
+      "compress_kbps": 2931.591,
+      "decompress_kbps": 146677.279,
+      "per_file_bpc": {
+        "test_news_1.txt": 3.4135,
+        "test_news_2.txt": 3.4052,
+        "test_wiki_1.txt": 3.4669
+      },
+      "all_sha256_match": true
+    },
+    "bzip2 -9": {
+      "compressed_bytes": 765492,
+      "num_chars": 2552239,
+      "orig_bytes": 4505926,
+      "bpc": 2.3994,
+      "ratio": 5.8863,
+      "compress_kbps": 9778.485,
+      "decompress_kbps": 14333.285,
+      "per_file_bpc": {
+        "test_news_1.txt": 2.4263,
+        "test_news_2.txt": 2.3974,
+        "test_wiki_1.txt": 2.3765
+      },
+      "all_sha256_match": true
+    },
+    "xz -9e": {
+      "compressed_bytes": 792356,
+      "num_chars": 2552239,
+      "orig_bytes": 4505926,
+      "bpc": 2.4836,
+      "ratio": 5.6867,
+      "compress_kbps": 1498.236,
+      "decompress_kbps": 80005.788,
+      "per_file_bpc": {
+        "test_news_1.txt": 2.5323,
+        "test_news_2.txt": 2.4431,
+        "test_wiki_1.txt": 2.4995
+      },
+      "all_sha256_match": true
+    },
+    "ngram_k1": {
+      "compressed_bytes": 1180990,
+      "num_chars": 2552239,
+      "orig_bytes": 4505926,
+      "bpc": 3.7018,
+      "ratio": 3.8154,
+      "compress_kbps": 20.311,
+      "decompress_kbps": 18.59,
+      "per_file_bpc": {
+        "test_news_1.txt": 3.6577,
+        "test_news_2.txt": 3.6525,
+        "test_wiki_1.txt": 3.8216
+      },
+      "all_sha256_match": true
+    },
+    "ngram_k2": {
+      "compressed_bytes": 975391,
+      "num_chars": 2552239,
+      "orig_bytes": 4505926,
+      "bpc": 3.0574,
+      "ratio": 4.6196,
+      "compress_kbps": 17.919,
+      "decompress_kbps": 15.749,
+      "per_file_bpc": {
+        "test_news_1.txt": 3.0452,
+        "test_news_2.txt": 3.0243,
+        "test_wiki_1.txt": 3.1207
+      },
+      "all_sha256_match": true
+    },
+    "ngram_k3": {
+      "compressed_bytes": 797021,
+      "num_chars": 2552239,
+      "orig_bytes": 4505926,
+      "bpc": 2.4983,
+      "ratio": 5.6535,
+      "compress_kbps": 22.032,
+      "decompress_kbps": 23.525,
+      "per_file_bpc": {
+        "test_news_1.txt": 2.5095,
+        "test_news_2.txt": 2.4652,
+        "test_wiki_1.txt": 2.5389
+      },
+      "all_sha256_match": true
+    },
+    "ngram_k4": {
+      "compressed_bytes": 710821,
+      "num_chars": 2552239,
+      "orig_bytes": 4505926,
+      "bpc": 2.2281,
+      "ratio": 6.339,
+      "compress_kbps": 17.136,
+      "decompress_kbps": 21.204,
+      "per_file_bpc": {
+        "test_news_1.txt": 2.2558,
+        "test_news_2.txt": 2.19,
+        "test_wiki_1.txt": 2.2604
+      },
+      "all_sha256_match": true
+    },
+    "ngram_k5": {
+      "compressed_bytes": 680874,
+      "num_chars": 2552239,
+      "orig_bytes": 4505926,
+      "bpc": 2.1342,
+      "ratio": 6.6179,
+      "compress_kbps": 13.857,
+      "decompress_kbps": 18.309,
+      "per_file_bpc": {
+        "test_news_1.txt": 2.1696,
+        "test_news_2.txt": 2.09,
+        "test_wiki_1.txt": 2.1686
+      },
+      "all_sha256_match": true
+    },
+    "ngram_k6": {
+      "compressed_bytes": 677916,
+      "num_chars": 2552239,
+      "orig_bytes": 4505926,
+      "bpc": 2.1249,
+      "ratio": 6.6467,
+      "compress_kbps": 20.34,
+      "decompress_kbps": 20.859,
+      "per_file_bpc": {
+        "test_news_1.txt": 2.169,
+        "test_news_2.txt": 2.0829,
+        "test_wiki_1.txt": 2.1476
+      },
+      "all_sha256_match": true
+    },
+    "ngram_primed_k5": {
+      "compressed_bytes": 604143,
+      "num_chars": 2552239,
+      "orig_bytes": 4505926,
+      "bpc": 1.8937,
+      "ratio": 7.4584,
+      "compress_kbps": 10.087,
+      "decompress_kbps": 9.333,
+      "per_file_bpc": {
+        "test_news_1.txt": 1.8777,
+        "test_news_2.txt": 1.8669,
+        "test_wiki_1.txt": 1.9509
+      },
+      "all_sha256_match": true
+    },
+    "transformer_ctx64": {
+      "compressed_bytes": 510488,
+      "num_chars": 2552239,
+      "orig_bytes": 4505926,
+      "bpc": 1.6001,
+      "ratio": 8.8267,
+      "compress_kbps": 0.875,
+      "decompress_kbps": 0.769,
+      "per_file_bpc": {
+        "test_news_1.txt": 1.5991,
+        "test_news_2.txt": 1.5926,
+        "test_wiki_1.txt": 1.6128
+      },
+      "all_sha256_match": true
+    },
+    "transformer_ctx256": {
+      "compressed_bytes": 467283,
+      "num_chars": 2552239,
+      "orig_bytes": 4505926,
+      "bpc": 1.4647,
+      "ratio": 9.6428,
+      "compress_kbps": 0.597,
+      "decompress_kbps": 0.64,
+      "per_file_bpc": {
+        "test_news_1.txt": 1.4612,
+        "test_news_2.txt": 1.4527,
+        "test_wiki_1.txt": 1.4868
+      },
+      "all_sha256_match": true
+    },
+    "mixture_ctx256": {
+      "compressed_bytes": 467284,
+      "num_chars": 2552239,
+      "orig_bytes": 4505926,
+      "bpc": 1.4647,
+      "ratio": 9.6428,
+      "compress_kbps": 0.705,
+      "decompress_kbps": 0.883,
+      "per_file_bpc": {
+        "test_news_1.txt": 1.4624,
+        "test_news_2.txt": 1.4543,
+        "test_wiki_1.txt": 1.4831
+      },
+      "all_sha256_match": true
+    },
+    "transformer_ctx256_int8": {
+      "compressed_bytes": 467578,
+      "num_chars": 2552239,
+      "orig_bytes": 4505926,
+      "bpc": 1.4656,
+      "ratio": 9.6367,
+      "compress_kbps": 0.48,
+      "decompress_kbps": 0.509,
+      "per_file_bpc": {
+        "test_wiki_1.txt": 1.4878,
+        "test_news_2.txt": 1.4535,
+        "test_news_1.txt": 1.4622
+      },
+      "all_sha256_match": true
+    },
+    "mixture_gated_ctx256": {
+      "compressed_bytes": 464854,
+      "num_chars": 2552239,
+      "orig_bytes": 4505926,
+      "bpc": 1.4571,
+      "ratio": 9.6932,
+      "compress_kbps": 0.418,
+      "decompress_kbps": 0.436,
+      "per_file_bpc": {
+        "test_wiki_1.txt": 1.4638,
+        "test_news_2.txt": 1.4509,
+        "test_news_1.txt": 1.46
+      },
+      "all_sha256_match": true
+    },
+    "adaptive_ctx256": {
+      "compressed_bytes": 466063,
+      "num_chars": 2552239,
+      "orig_bytes": 4505926,
+      "bpc": 1.4609,
+      "ratio": 9.6681,
+      "compress_kbps": 0.277,
+      "decompress_kbps": 0.334,
+      "per_file_bpc": {
+        "test_wiki_1.txt": 1.4695,
+        "test_news_2.txt": 1.4539,
+        "test_news_1.txt": 1.4631
+      },
+      "all_sha256_match": true
+    },
+    "mixture_gated_adaptive_ctx256": {
+      "compressed_bytes": 465572,
+      "num_chars": 2552239,
+      "orig_bytes": 4505926,
+      "bpc": 1.4593,
+      "ratio": 9.6783,
+      "compress_kbps": 0.262,
+      "decompress_kbps": 0.322,
+      "per_file_bpc": {
+        "test_wiki_1.txt": 1.4583,
+        "test_news_2.txt": 1.4557,
+        "test_news_1.txt": 1.4663
+      },
+      "all_sha256_match": true
+    }
+  },
+  "gains": {
+    "gzip -9": {
+      "reduction_vs_transformer_ctx256_pct": -133.84,
+      "reduction_vs_ngram_k6_pct": -61.18,
+      "reduction_vs_xz -9e_pct": -37.9,
+      "reduction_vs_bzip2 -9_pct": -42.74,
+      "per_file_reduction_vs_transformer_ctx256_pct": {
+        "test_news_1.txt": -133.61,
+        "test_news_2.txt": -134.4,
+        "test_wiki_1.txt": -133.18
+      }
+    },
+    "bzip2 -9": {
+      "reduction_vs_transformer_ctx256_pct": -63.82,
+      "reduction_vs_ngram_k6_pct": -12.92,
+      "reduction_vs_xz -9e_pct": 3.39,
+      "per_file_reduction_vs_transformer_ctx256_pct": {
+        "test_news_1.txt": -66.05,
+        "test_news_2.txt": -65.03,
+        "test_wiki_1.txt": -59.84
+      }
+    },
+    "xz -9e": {
+      "reduction_vs_transformer_ctx256_pct": -69.56,
+      "reduction_vs_ngram_k6_pct": -16.88,
+      "reduction_vs_bzip2 -9_pct": -3.51,
+      "per_file_reduction_vs_transformer_ctx256_pct": {
+        "test_news_1.txt": -73.3,
+        "test_news_2.txt": -68.18,
+        "test_wiki_1.txt": -68.11
+      }
+    },
+    "ngram_k1": {
+      "reduction_vs_transformer_ctx256_pct": -152.73,
+      "reduction_vs_ngram_k6_pct": -74.21,
+      "reduction_vs_xz -9e_pct": -49.05,
+      "reduction_vs_bzip2 -9_pct": -54.28,
+      "per_file_reduction_vs_transformer_ctx256_pct": {
+        "test_news_1.txt": -150.32,
+        "test_news_2.txt": -151.43,
+        "test_wiki_1.txt": -157.04
+      }
+    },
+    "ngram_k2": {
+      "reduction_vs_transformer_ctx256_pct": -108.74,
+      "reduction_vs_ngram_k6_pct": -43.88,
+      "reduction_vs_xz -9e_pct": -23.1,
+      "reduction_vs_bzip2 -9_pct": -27.42,
+      "per_file_reduction_vs_transformer_ctx256_pct": {
+        "test_news_1.txt": -108.4,
+        "test_news_2.txt": -108.18,
+        "test_wiki_1.txt": -109.89
+      }
+    },
+    "ngram_k3": {
+      "reduction_vs_transformer_ctx256_pct": -70.57,
+      "reduction_vs_ngram_k6_pct": -17.57,
+      "reduction_vs_xz -9e_pct": -0.59,
+      "reduction_vs_bzip2 -9_pct": -4.12,
+      "per_file_reduction_vs_transformer_ctx256_pct": {
+        "test_news_1.txt": -71.74,
+        "test_news_2.txt": -69.7,
+        "test_wiki_1.txt": -70.76
+      }
+    },
+    "ngram_k4": {
+      "reduction_vs_transformer_ctx256_pct": -52.12,
+      "reduction_vs_ngram_k6_pct": -4.86,
+      "reduction_vs_xz -9e_pct": 10.29,
+      "reduction_vs_bzip2 -9_pct": 7.14,
+      "per_file_reduction_vs_transformer_ctx256_pct": {
+        "test_news_1.txt": -54.38,
+        "test_news_2.txt": -50.75,
+        "test_wiki_1.txt": -52.03
+      }
+    },
+    "ngram_k5": {
+      "reduction_vs_transformer_ctx256_pct": -45.71,
+      "reduction_vs_ngram_k6_pct": -0.44,
+      "reduction_vs_xz -9e_pct": 14.07,
+      "reduction_vs_bzip2 -9_pct": 11.05,
+      "per_file_reduction_vs_transformer_ctx256_pct": {
+        "test_news_1.txt": -48.48,
+        "test_news_2.txt": -43.87,
+        "test_wiki_1.txt": -45.86
+      }
+    },
+    "ngram_k6": {
+      "reduction_vs_transformer_ctx256_pct": -45.07,
+      "reduction_vs_xz -9e_pct": 14.44,
+      "reduction_vs_bzip2 -9_pct": 11.44,
+      "per_file_reduction_vs_transformer_ctx256_pct": {
+        "test_news_1.txt": -48.44,
+        "test_news_2.txt": -43.38,
+        "test_wiki_1.txt": -44.44
+      }
+    },
+    "ngram_primed_k5": {
+      "reduction_vs_transformer_ctx256_pct": -29.29,
+      "reduction_vs_ngram_k6_pct": 10.88,
+      "reduction_vs_xz -9e_pct": 23.75,
+      "reduction_vs_bzip2 -9_pct": 21.08,
+      "per_file_reduction_vs_transformer_ctx256_pct": {
+        "test_news_1.txt": -28.5,
+        "test_news_2.txt": -28.51,
+        "test_wiki_1.txt": -31.21
+      }
+    },
+    "transformer_ctx64": {
+      "reduction_vs_transformer_ctx256_pct": -9.24,
+      "reduction_vs_ngram_k6_pct": 24.7,
+      "reduction_vs_xz -9e_pct": 35.57,
+      "reduction_vs_bzip2 -9_pct": 33.31,
+      "per_file_reduction_vs_transformer_ctx256_pct": {
+        "test_news_1.txt": -9.44,
+        "test_news_2.txt": -9.63,
+        "test_wiki_1.txt": -8.47
+      }
+    },
+    "transformer_ctx256": {
+      "reduction_vs_ngram_k6_pct": 31.07,
+      "reduction_vs_xz -9e_pct": 41.03,
+      "reduction_vs_bzip2 -9_pct": 38.96
+    },
+    "mixture_ctx256": {
+      "reduction_vs_transformer_ctx256_pct": 0.0,
+      "reduction_vs_ngram_k6_pct": 31.07,
+      "reduction_vs_xz -9e_pct": 41.03,
+      "reduction_vs_bzip2 -9_pct": 38.96,
+      "per_file_reduction_vs_transformer_ctx256_pct": {
+        "test_news_1.txt": -0.08,
+        "test_news_2.txt": -0.11,
+        "test_wiki_1.txt": 0.25
+      }
+    },
+    "transformer_ctx256_int8": {
+      "reduction_vs_transformer_ctx256_pct": -0.06,
+      "reduction_vs_ngram_k6_pct": 31.03,
+      "reduction_vs_xz -9e_pct": 40.99,
+      "reduction_vs_bzip2 -9_pct": 38.92,
+      "per_file_reduction_vs_transformer_ctx256_pct": {
+        "test_wiki_1.txt": -0.07,
+        "test_news_2.txt": -0.06,
+        "test_news_1.txt": -0.07
+      }
+    },
+    "mixture_gated_ctx256": {
+      "reduction_vs_transformer_ctx256_pct": 0.52,
+      "reduction_vs_ngram_k6_pct": 31.43,
+      "reduction_vs_xz -9e_pct": 41.33,
+      "reduction_vs_bzip2 -9_pct": 39.27,
+      "per_file_reduction_vs_transformer_ctx256_pct": {
+        "test_wiki_1.txt": 1.55,
+        "test_news_2.txt": 0.12,
+        "test_news_1.txt": 0.08
+      }
+    },
+    "adaptive_ctx256": {
+      "reduction_vs_transformer_ctx256_pct": 0.26,
+      "reduction_vs_ngram_k6_pct": 31.25,
+      "reduction_vs_xz -9e_pct": 41.18,
+      "reduction_vs_bzip2 -9_pct": 39.11,
+      "per_file_reduction_vs_transformer_ctx256_pct": {
+        "test_wiki_1.txt": 1.16,
+        "test_news_2.txt": -0.08,
+        "test_news_1.txt": -0.13
+      }
+    },
+    "mixture_gated_adaptive_ctx256": {
+      "reduction_vs_transformer_ctx256_pct": 0.37,
+      "reduction_vs_ngram_k6_pct": 31.32,
+      "reduction_vs_xz -9e_pct": 41.24,
+      "reduction_vs_bzip2 -9_pct": 39.18,
+      "per_file_reduction_vs_transformer_ctx256_pct": {
+        "test_wiki_1.txt": 1.92,
+        "test_news_2.txt": -0.21,
+        "test_news_1.txt": -0.35
+      }
+    }
+  },
+  "tuning_val": [
+    {
+      "name": "mix_gated_lr0.005_adapt3e-5",
+      "spec": {
+        "model": "mixture_gated",
+        "order": 5,
+        "checkpoint": "models/transformer_ctx256.pt",
+        "lr": 3e-05,
+        "optimizer": "adam",
+        "scope": "all",
+        "update_every": 1,
+        "grad_clip": 1.0,
+        "adaptive": true,
+        "mix_lr": 0.005,
+        "n_buckets": 6
+      },
+      "val_bpc": 1.56175,
+      "val_gain_vs_static_pct": 3.93
+    },
+    {
+      "name": "mix_gated_lr0.005_adapt1e-5",
+      "spec": {
+        "model": "mixture_gated",
+        "order": 5,
+        "checkpoint": "models/transformer_ctx256.pt",
+        "lr": 1e-05,
+        "optimizer": "adam",
+        "scope": "all",
+        "update_every": 1,
+        "grad_clip": 1.0,
+        "adaptive": true,
+        "mix_lr": 0.005,
+        "n_buckets": 6
+      },
+      "val_bpc": 1.56642,
+      "val_gain_vs_static_pct": 3.64
+    },
+    {
+      "name": "mix_gated_lr0.005",
+      "spec": {
+        "model": "mixture_gated",
+        "order": 5,
+        "checkpoint": "models/transformer_ctx256.pt",
+        "adaptive": false,
+        "mix_lr": 0.005,
+        "n_buckets": 6
+      },
+      "val_bpc": 1.57732,
+      "val_gain_vs_static_pct": 2.97
+    },
+    {
+      "name": "mix_gated_lr0.002",
+      "spec": {
+        "model": "mixture_gated",
+        "order": 5,
+        "checkpoint": "models/transformer_ctx256.pt",
+        "adaptive": false,
+        "mix_lr": 0.002,
+        "n_buckets": 6
+      },
+      "val_bpc": 1.58179,
+      "val_gain_vs_static_pct": 2.69
+    },
+    {
+      "name": "mix_gated_lr0.02",
+      "spec": {
+        "model": "mixture_gated",
+        "order": 5,
+        "checkpoint": "models/transformer_ctx256.pt",
+        "adaptive": false,
+        "mix_lr": 0.02,
+        "n_buckets": 6
+      },
+      "val_bpc": 1.58381,
+      "val_gain_vs_static_pct": 2.57
+    },
+    {
+      "name": "adapt_adam_3e-5",
+      "spec": {
+        "model": "adaptive",
+        "checkpoint": "models/transformer_ctx256.pt",
+        "lr": 3e-05,
+        "optimizer": "adam",
+        "scope": "all",
+        "update_every": 1,
+        "grad_clip": 1.0
+      },
+      "val_bpc": 1.58614,
+      "val_gain_vs_static_pct": 2.43
+    },
+    {
+      "name": "adapt_adam_1e-4",
+      "spec": {
+        "model": "adaptive",
+        "checkpoint": "models/transformer_ctx256.pt",
+        "lr": 0.0001,
+        "optimizer": "adam",
+        "scope": "all",
+        "update_every": 1,
+        "grad_clip": 1.0
+      },
+      "val_bpc": 1.59468,
+      "val_gain_vs_static_pct": 1.9
+    },
+    {
+      "name": "adapt_adam_1e-5",
+      "spec": {
+        "model": "adaptive",
+        "checkpoint": "models/transformer_ctx256.pt",
+        "lr": 1e-05,
+        "optimizer": "adam",
+        "scope": "all",
+        "update_every": 1,
+        "grad_clip": 1.0
+      },
+      "val_bpc": 1.59963,
+      "val_gain_vs_static_pct": 1.6
+    },
+    {
+      "name": "adapt_adam_3e-4_normshead",
+      "spec": {
+        "model": "adaptive",
+        "checkpoint": "models/transformer_ctx256.pt",
+        "lr": 0.0003,
+        "optimizer": "adam",
+        "scope": "norms_head",
+        "update_every": 1,
+        "grad_clip": 1.0
+      },
+      "val_bpc": 1.60371,
+      "val_gain_vs_static_pct": 1.35
+    },
+    {
+      "name": "adapt_adam_1e-4_normshead",
+      "spec": {
+        "model": "adaptive",
+        "checkpoint": "models/transformer_ctx256.pt",
+        "lr": 0.0001,
+        "optimizer": "adam",
+        "scope": "norms_head",
+        "update_every": 1,
+        "grad_clip": 1.0
+      },
+      "val_bpc": 1.61007,
+      "val_gain_vs_static_pct": 0.95
+    },
+    {
+      "name": "mix_scalar_old",
+      "spec": {
+        "model": "mixture",
+        "order": 5,
+        "checkpoint": "models/transformer_ctx256.pt"
+      },
+      "val_bpc": 1.61436,
+      "val_gain_vs_static_pct": 0.69
+    },
+    {
+      "name": "adapt_adam_3e-5_normshead",
+      "spec": {
+        "model": "adaptive",
+        "checkpoint": "models/transformer_ctx256.pt",
+        "lr": 3e-05,
+        "optimizer": "adam",
+        "scope": "norms_head",
+        "update_every": 1,
+        "grad_clip": 1.0
+      },
+      "val_bpc": 1.61741,
+      "val_gain_vs_static_pct": 0.5
+    },
+    {
+      "name": "static_ctx256",
+      "spec": {
+        "model": "transformer",
+        "checkpoint": "models/transformer_ctx256.pt"
+      },
+      "val_bpc": 1.62558,
+      "val_gain_vs_static_pct": 0.0
+    },
+    {
+      "name": "adapt_adam_3e-4",
+      "spec": {
+        "model": "adaptive",
+        "checkpoint": "models/transformer_ctx256.pt",
+        "lr": 0.0003,
+        "optimizer": "adam",
+        "scope": "all",
+        "update_every": 1,
+        "grad_clip": 1.0
+      },
+      "val_bpc": 1.71764,
+      "val_gain_vs_static_pct": -5.66
+    },
+    {
+      "name": "adapt_adam_1e-3",
+      "spec": {
+        "model": "adaptive",
+        "checkpoint": "models/transformer_ctx256.pt",
+        "lr": 0.001,
+        "optimizer": "adam",
+        "scope": "all",
+        "update_every": 1,
+        "grad_clip": 1.0
+      },
+      "val_bpc": 2.30584,
+      "val_gain_vs_static_pct": -41.85
+    }
+  ],
+  "fair_comparison_v2": [
+    {
+      "method": "transformer_ctx256",
+      "model_bytes": 7365722,
+      "payload_bytes": 467283,
+      "total_bytes": 7833005,
+      "breakeven_chars_vs_bzip2": 63042448,
+      "breakeven_mb_vs_bzip2": 111.3
+    },
+    {
+      "method": "transformer_ctx256_int8",
+      "model_bytes": 1896807,
+      "payload_bytes": 467578,
+      "total_bytes": 2364385,
+      "breakeven_chars_vs_bzip2": 16250221,
+      "breakeven_mb_vs_bzip2": 28.7
+    },
+    {
+      "method": "adaptive_ctx256",
+      "model_bytes": 7365722,
+      "payload_bytes": 466063,
+      "total_bytes": 7831785,
+      "breakeven_chars_vs_bzip2": 62787188,
+      "breakeven_mb_vs_bzip2": 110.8
+    },
+    {
+      "method": "mixture_gated_adaptive_ctx256",
+      "model_bytes": 7365722,
+      "payload_bytes": 465572,
+      "total_bytes": 7831294,
+      "breakeven_chars_vs_bzip2": 62680328,
+      "breakeven_mb_vs_bzip2": 110.7
+    }
+  ],
+  "ngram_smoothing_ablation": {
+    "selected_on_val": {
+      "discount": 0.5,
+      "val_bpc": 2.1779
+    },
+    "rows": [
+      {
+        "file": "val_combined.txt",
+        "split": "val",
+        "order": 5,
+        "discount": 0.0,
+        "estimator": "Witten-Bell (PPM-C)",
+        "payload_bytes": 508479,
+        "payload_bpc": 2.2016,
+        "ideal_bpc": 2.2016,
+        "sha256_match": true,
+        "compress_sec": 322.3,
+        "decompress_sec": 316.1
+      },
+      {
+        "file": "val_combined.txt",
+        "split": "val",
+        "order": 5,
+        "discount": 0.25,
+        "estimator": "absolute discount 0.25",
+        "payload_bytes": 516465,
+        "payload_bpc": 2.2362,
+        "ideal_bpc": 2.2362,
+        "sha256_match": true,
+        "compress_sec": 332.3,
+        "decompress_sec": 320.2
+      },
+      {
+        "file": "val_combined.txt",
+        "split": "val",
+        "order": 5,
+        "discount": 0.5,
+        "estimator": "absolute discount 0.5",
+        "payload_bytes": 502996,
+        "payload_bpc": 2.1779,
+        "ideal_bpc": 2.1779,
+        "sha256_match": true,
+        "compress_sec": 331.4,
+        "decompress_sec": 311.2
+      },
+      {
+        "file": "val_combined.txt",
+        "split": "val",
+        "order": 5,
+        "discount": 0.75,
+        "estimator": "absolute discount 0.75",
+        "payload_bytes": 525980,
+        "payload_bpc": 2.2774,
+        "ideal_bpc": 2.2774,
+        "sha256_match": true,
+        "compress_sec": 331.9,
+        "decompress_sec": 313.3
+      },
+      {
+        "file": "test_combined.txt",
+        "split": "test",
+        "order": 5,
+        "discount": 0.0,
+        "estimator": "Witten-Bell (PPM-C)",
+        "payload_bytes": 669690,
+        "payload_bpc": 2.0991,
+        "ideal_bpc": 2.0991,
+        "sha256_match": true,
+        "compress_sec": 262.8,
+        "decompress_sec": 206.6
+      },
+      {
+        "file": "test_combined.txt",
+        "split": "test",
+        "order": 5,
+        "discount": 0.25,
+        "estimator": "absolute discount 0.25",
+        "payload_bytes": 676293,
+        "payload_bpc": 2.1198,
+        "ideal_bpc": 2.1198,
+        "sha256_match": true,
+        "compress_sec": 258.1,
+        "decompress_sec": 207.5
+      },
+      {
+        "file": "test_combined.txt",
+        "split": "test",
+        "order": 5,
+        "discount": 0.5,
+        "estimator": "absolute discount 0.5",
+        "payload_bytes": 662086,
+        "payload_bpc": 2.0753,
+        "ideal_bpc": 2.0753,
+        "sha256_match": true,
+        "compress_sec": 263.7,
+        "decompress_sec": 204.0
+      },
+      {
+        "file": "test_combined.txt",
+        "split": "test",
+        "order": 5,
+        "discount": 0.75,
+        "estimator": "absolute discount 0.75",
+        "payload_bytes": 690765,
+        "payload_bpc": 2.1652,
+        "ideal_bpc": 2.1652,
+        "sha256_match": true,
+        "compress_sec": 254.9,
+        "decompress_sec": 204.4
+      }
+    ]
+  },
+  "chunked_speed": {
+    "cpu_count": 12,
+    "num_chars": 2552241,
+    "rows": [
+      {
+        "file": "test_combined.txt",
+        "chunk_bytes": 65536,
+        "n_chunks": 71,
+        "jobs": 10,
+        "compressed_bytes": 467997,
+        "bpc": 1.4669,
+        "compress_sec": 1051.8,
+        "decompress_sec": 1031.5,
+        "compress_kbps": 4.183,
+        "decompress_kbps": 4.266,
+        "sha256_match": true,
+        "speedup_vs_single_stream": 7.01,
+        "bpc_cost_vs_single_stream": 0.0022
+      },
+      {
+        "file": "test_combined.txt",
+        "chunk_bytes": 262144,
+        "n_chunks": 18,
+        "jobs": 10,
+        "compressed_bytes": 467036,
+        "bpc": 1.4639,
+        "compress_sec": 1051.4,
+        "decompress_sec": 1043.9,
+        "compress_kbps": 4.185,
+        "decompress_kbps": 4.215,
+        "sha256_match": true,
+        "speedup_vs_single_stream": 7.01,
+        "bpc_cost_vs_single_stream": -0.0008
+      }
+    ]
+  },
+  "surprisal_sample": {
+    "mean_bpc": {
+      "ngram_k5": 2.8813,
+      "transformer_ctx256": 1.4469,
+      "adaptive_ctx256": 1.4723,
+      "mixture_gated_adaptive_ctx256": 1.4895
+    }
+  }
+}

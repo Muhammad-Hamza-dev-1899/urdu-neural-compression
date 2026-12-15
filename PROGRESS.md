@@ -1,7 +1,7 @@
 # Project Progress — UrduComp
 
 ## Active Milestone
-**M7: Final Clean-Clone Verification & Audit** (completed — **ALL GATES PASS, 100/100**).
+**M8: Independent review & extensions** (completed — gates 4/4, self-assessed 100/100; report is DRAFT v2).
 
 ---
 
@@ -76,3 +76,14 @@
   - Removed temporary `.verify_clone/` and ran final main-workspace gate audit (`G1`–`G4` PASS), `.venv/bin/pytest --cov=urducomp` (`30 passed`, `96%` coverage), and `ruff check . && ruff format --check .` clean.
 - **Failed / Blockers:** None. Project DONE (`4/4` Gates PASS, `100/100`).
 - **Next 3 Actions:** None — all milestones M0–M7 complete.
+
+## M8: Independent Review & Extensions (2026-12-10)
+- **Done:**
+  - Independent review of M0–M7 ([docs/REVIEW.md](docs/REVIEW.md)): re-ran `pytest` (30 passed, 96%), `ruff`, `sha256sum -c data/SPLITS.sha256` (10/10), banned-import grep (0). 12 findings recorded; key ones: the n-gram escape is PPM-D (`discount=0.5`), not Witten-Bell; the scalar mixture gradient omits the log-partition term; the report's `w = 0.85` and "32-bit flush" are inaccurate; the int8 sizes were projections; cross-machine determinism is not guaranteed.
+  - Extensions: online-learning transformer (`urducomp/adaptive.py`), gated product-of-experts mixture with the exact gradient (`urducomp/mixture.py`, `mode="gated"`; scalar mode verified byte-identical to M5), per-row int8 weights (`urducomp/quantize.py`; `7,644,421` B -> `1,896,807` B, 4.03x), parallel block coding (`urducomp/parallel.py`, CLI `--chunk-size/--jobs`), picklable predictor specs (`urducomp/factory.py`), interactive surprisal page (`docs/surprisal.html`).
+  - Validation-only tuning (`results/tuning/`): selected online Adam lr `3e-5` + gated mixing lr `0.005` -> `1.56175` vs static `1.62558` val bpc (3.93% gain); lr `1e-3` diverges (`2.30584`).
+  - Escape ablation (`results/ngram_smoothing_ablation.json`): PPM-D `2.1779` vs Witten-Bell `2.2016` val bpc -> PPM-D kept and now named correctly.
+  - `pytest --cov=urducomp`: 50 passed, 97% coverage; `ruff check` and `ruff format --check` clean; `verify_report.py` passes on the v2 draft report.
+- **Held-out test** (`results/extensions_test.jsonl`, 12/12 SHA-256 OK; `results/extensions_summary.json`): gated mixture `1.4571` bpc (−0.52% vs static `1.4647`), online + gated `1.4593` (−0.37% overall, −1.92% on `test_wiki_1`, +0.21–0.35% on news), online alone `1.4609`, int8 `1.4656` (+0.06%). Validation gains (3.93%) only partly transferred, and this is reported honestly; no re-selection on test.
+- **Cost:** int8 cuts the breakeven vs `bzip2 -9` from 111.3 MB to 28.7 MB of text. Parallel coding (`results/chunked_speed.json`, 10 workers): 7.01× faster compression at 256 KB chunks with no bpc loss (1.4639).
+- **Checks:** `pytest --cov=urducomp` 50 passed, 97%; `ruff` clean; `sha256sum -c data/SPLITS.sha256` 10/10; banned-import grep 0; `verify_report.py` passed.

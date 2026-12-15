@@ -1,0 +1,29 @@
+{
+  "name": "static_ctx256",
+  "spec": {
+    "model": "transformer",
+    "checkpoint": "models/transformer_ctx256.pt"
+  },
+  "max_bytes_per_file": 200000,
+  "ideal_bpc": 1.54408,
+  "chars": 227132,
+  "seconds": 1127.8,
+  "files": [
+    {
+      "file": "data/processed/val/val_news.txt",
+      "bytes": 199999,
+      "chars": 112583,
+      "ideal_bpc": 1.51256,
+      "n_updates": 0,
+      "seconds": 550.1
+    },
+    {
+      "file": "data/processed/val/val_wiki.txt",
+      "bytes": 200000,
+      "chars": 114549,
+      "ideal_bpc": 1.57505,
+      "n_updates": 0,
+      "seconds": 577.7
+    }
+  ]
+}

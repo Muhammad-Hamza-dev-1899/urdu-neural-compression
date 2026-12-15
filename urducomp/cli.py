@@ -16,8 +16,12 @@ from urducomp.container import (
     unpack_container,
     verify_decompressed,
 )
+from urducomp.factory import build_from_spec, normalize_spec
 from urducomp.ngram import WittenBellNgramModel
 from urducomp.vocab import Vocab, count_chars_lossless
+
+SPEC_ONLY_MODELS = ("adaptive", "mixture_gated")
+ALL_MODELS = ["order0", "ngram", "transformer", "mixture", *SPEC_ONLY_MODELS]
 
 DEFAULT_VOCAB_PATH = Path("models/vocab.json")
 
@@ -126,10 +130,47 @@ def compress_file(
     vocab_path: Path | None = None,
     primed_path: Path | None = None,
     checkpoint_path: Path | None = None,
+    lr: float | None = None,
+    chunk_size: int | None = None,
+    jobs: int = 1,
 ) -> dict[str, Any]:
-    """Compress input_path into output_path container and return summary stats."""
+    """Compress input_path into output_path container and return summary stats.
+
+    ``adaptive`` / ``mixture_gated`` models and ``chunk_size`` (parallel block coding) use
+    the picklable spec path from :mod:`urducomp.factory`; the spec is stored in metadata.
+    """
     raw = input_path.read_bytes()
     vocab, vocab_mode, resolved_vocab_path = resolve_vocab(vocab_path)
+    if model_id in SPEC_ONLY_MODELS or chunk_size is not None:
+        if primed_path is not None:
+            raise ValueError("--primed is not supported with spec-based models or --chunk-size")
+        if not exclusion:
+            raise ValueError("--no-exclusion is not supported with spec-based models")
+        raw_spec: dict[str, Any] = {"model": model_id, "order": order}
+        if checkpoint_path is not None:
+            raw_spec["checkpoint"] = str(checkpoint_path)
+        if lr is not None:
+            raw_spec["lr"] = lr
+        spec = normalize_spec(raw_spec)
+        predictor, m_hash, cfg, max_ctx = build_from_spec(spec, vocab)
+        meta: dict[str, Any] = {
+            **cfg,
+            "spec": spec,
+            "vocab_mode": vocab_mode,
+            "vocab_path": resolved_vocab_path,
+        }
+        if chunk_size is not None:
+            from urducomp.parallel import compress_chunked
+
+            payload, table, ideal_bits = compress_chunked(raw, spec, vocab, chunk_size, jobs)
+            meta["chunks"] = table
+        else:
+            payload, ideal_bits = compress_bytes(raw, predictor, vocab, max_context=max_ctx)
+        container = pack_container(
+            raw, payload, model_id=model_id, model_hash=m_hash, metadata=meta
+        )
+        return _finish_compress(raw, payload, container, ideal_bits, output_path)
+
     predictor, m_hash, cfg, max_ctx = build_predictor(
         model_id=model_id,
         vocab=vocab,
@@ -138,7 +179,7 @@ def compress_file(
         primed_path=primed_path,
         checkpoint_path=checkpoint_path,
     )
-    meta: dict[str, Any] = {
+    meta = {
         **cfg,
         "vocab_mode": vocab_mode,
         "vocab_path": resolved_vocab_path,
@@ -148,6 +189,13 @@ def compress_file(
 
     payload, ideal_bits = compress_bytes(raw, predictor, vocab, max_context=max_ctx)
     container = pack_container(raw, payload, model_id=model_id, model_hash=m_hash, metadata=meta)
+    return _finish_compress(raw, payload, container, ideal_bits, output_path)
+
+
+def _finish_compress(
+    raw: bytes, payload: bytes, container: bytes, ideal_bits: float, output_path: Path
+) -> dict[str, Any]:
+    """Write the container and return size/bpc statistics."""
     output_path.parent.mkdir(parents=True, exist_ok=True)
     output_path.write_bytes(container)
 
@@ -174,6 +222,7 @@ def decompress_file(
     vocab_override: Path | None = None,
     primed_override: Path | None = None,
     checkpoint_override: Path | None = None,
+    jobs: int = 1,
 ) -> dict[str, Any]:
     """Decompress container input_path to output_path and verify model hash + SHA-256."""
     blob = input_path.read_bytes()
@@ -188,6 +237,30 @@ def decompress_file(
     else:
         v_path = Path(meta["vocab_path"]) if meta.get("vocab_path") else DEFAULT_VOCAB_PATH
         vocab = Vocab.load(v_path)
+
+    if isinstance(meta.get("spec"), dict):
+        spec = dict(meta["spec"])
+        if checkpoint_override is not None:
+            spec["checkpoint"] = str(checkpoint_override)
+        spec = normalize_spec(spec)
+        predictor, expected_hash, _cfg, max_ctx = build_from_spec(spec, vocab)
+        header, payload = unpack_container(
+            blob, expected_model_id=model_id, expected_model_hash=expected_hash
+        )
+        if isinstance(meta.get("chunks"), list):
+            from urducomp.parallel import decompress_chunked
+
+            recovered = decompress_chunked(payload, meta["chunks"], spec, vocab, jobs)
+        else:
+            recovered = decompress_bytes(payload, predictor, vocab, max_context=max_ctx)
+        verify_decompressed(recovered, header)
+        output_path.parent.mkdir(parents=True, exist_ok=True)
+        output_path.write_bytes(recovered)
+        return {
+            "orig_bytes": len(recovered),
+            "compressed_bytes": len(blob),
+            "sha256": hashlib.sha256(recovered).hexdigest(),
+        }
 
     ngram_meta = meta.get("ngram") if isinstance(meta.get("ngram"), dict) else {}
     order = (
@@ -243,7 +316,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_comp = sub.add_parser("compress", help="Compress a file to .uc container.")
     p_comp.add_argument(
         "--model",
-        choices=["order0", "ngram", "transformer", "mixture"],
+        choices=ALL_MODELS,
         default="ngram",
         help="Predictor model type (default: ngram).",
     )
@@ -252,13 +325,23 @@ def build_parser() -> argparse.ArgumentParser:
     p_comp.add_argument("--vocab", type=Path, default=None, help="Path to vocabulary JSON.")
     p_comp.add_argument("--primed", type=Path, default=None, help="Path to primed n-gram model.")
     p_comp.add_argument("--checkpoint", type=Path, default=None, help="Transformer checkpoint.")
+    p_comp.add_argument(
+        "--lr", type=float, default=None, help="Online learning rate for --model adaptive."
+    )
+    p_comp.add_argument(
+        "--chunk-size",
+        type=int,
+        default=None,
+        help="Parallel block coding: independent chunks of at most this many bytes.",
+    )
+    p_comp.add_argument("--jobs", type=int, default=1, help="Worker processes for chunks.")
     p_comp.add_argument("input_file", type=Path, help="Input file path.")
     p_comp.add_argument("output_file", type=Path, help="Output .uc container path.")
 
     p_dec = sub.add_parser("decompress", help="Decompress a .uc container and verify SHA-256.")
     p_dec.add_argument(
         "--model",
-        choices=["order0", "ngram", "transformer", "mixture"],
+        choices=ALL_MODELS,
         default=None,
         help="Optional explicit model ID (verified against header).",
     )
@@ -266,6 +349,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_dec.add_argument("--vocab", type=Path, default=None, help="Optional explicit vocab JSON.")
     p_dec.add_argument("--primed", type=Path, default=None, help="Optional primed n-gram model.")
     p_dec.add_argument("--checkpoint", type=Path, default=None, help="Transformer checkpoint.")
+    p_dec.add_argument("--jobs", type=int, default=1, help="Worker processes for chunks.")
     p_dec.add_argument("input_file", type=Path, help="Compressed .uc container path.")
     p_dec.add_argument("output_file", type=Path, help="Restored output file path.")
 
@@ -287,6 +371,9 @@ def main(argv: list[str] | None = None) -> int:
                 vocab_path=args.vocab,
                 primed_path=args.primed,
                 checkpoint_path=args.checkpoint,
+                lr=args.lr,
+                chunk_size=args.chunk_size,
+                jobs=args.jobs,
             )
             print(
                 f"Compressed {args.input_file} -> {args.output_file} "
@@ -304,6 +391,7 @@ def main(argv: list[str] | None = None) -> int:
                 vocab_override=args.vocab,
                 primed_override=args.primed,
                 checkpoint_override=args.checkpoint,
+                jobs=args.jobs,
             )
             print(
                 f"Decompressed {args.input_file} -> {args.output_file} "

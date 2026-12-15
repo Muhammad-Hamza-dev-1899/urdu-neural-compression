@@ -1,0 +1,33 @@
+{
+  "name": "mix_gated_lr0.005",
+  "spec": {
+    "model": "mixture_gated",
+    "order": 5,
+    "checkpoint": "models/transformer_ctx256.pt",
+    "adaptive": false,
+    "mix_lr": 0.005,
+    "n_buckets": 6
+  },
+  "max_bytes_per_file": 100000,
+  "ideal_bpc": 1.57732,
+  "chars": 113533,
+  "seconds": 558.0,
+  "files": [
+    {
+      "file": "data/processed/val/val_news.txt",
+      "bytes": 100000,
+      "chars": 56375,
+      "ideal_bpc": 1.40691,
+      "n_updates": 0,
+      "seconds": 278.8
+    },
+    {
+      "file": "data/processed/val/val_wiki.txt",
+      "bytes": 99999,
+      "chars": 57158,
+      "ideal_bpc": 1.7454,
+      "n_updates": 0,
+      "seconds": 279.2
+    }
+  ]
+}

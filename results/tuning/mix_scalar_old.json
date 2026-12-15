@@ -1,0 +1,30 @@
+{
+  "name": "mix_scalar_old",
+  "spec": {
+    "model": "mixture",
+    "order": 5,
+    "checkpoint": "models/transformer_ctx256.pt"
+  },
+  "max_bytes_per_file": 100000,
+  "ideal_bpc": 1.61436,
+  "chars": 113533,
+  "seconds": 550.4,
+  "files": [
+    {
+      "file": "data/processed/val/val_news.txt",
+      "bytes": 100000,
+      "chars": 56375,
+      "ideal_bpc": 1.41948,
+      "n_updates": 0,
+      "seconds": 277.7
+    },
+    {
+      "file": "data/processed/val/val_wiki.txt",
+      "bytes": 99999,
+      "chars": 57158,
+      "ideal_bpc": 1.80658,
+      "n_updates": 0,
+      "seconds": 272.7
+    }
+  ]
+}

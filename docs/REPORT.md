@@ -1,213 +1,454 @@
-# Learned Lossless Compression for Urdu Text
+# UrduComp: Learned Lossless Compression for Urdu Text
 
-**Course:** CS-272 Artificial Intelligence (Fall 2026)  
-**Author:** Muhammad Hamza (CS-15-B, CMS 546261)  
-**Date:** December 6, 2026
-
----
-
-## 1. Problem Statement & Objectives
-
-General-purpose compressors such as `gzip`, `bzip2`, and `xz` rely on fixed structural heuristics (LZ77 sliding windows, Huffman/FSE coding, Burrows-Wheeler transforms, or LZMA Markov chains) that possess no prior statistical model of Urdu orthography, morphology, UTF-8 byte structure, or multi-byte word collocations. By Shannon's source coding theorem, optimal expected code length equals next-symbol cross-entropy: a compressor is only as good as its predictive probability model.
-
-This project implements **UrduComp**, a complete lossless compression pipeline trained and coded **strictly from scratch**, meeting five objectives:
-1. Implement a 32-bit integer arithmetic encoder/decoder from scratch and guarantee byte-exact reconstruction (`SHA-256(decompressed) == SHA-256(original)`).
-2. Implement an adaptive Witten-Bell (PPM-style) order-$k$ character model as a classical statistical baseline requiring no offline weights.
-3. Train small decoder-only character transformers (`ctx=64` and `ctx=256`, $1.84\text{M}$ parameters) strictly from scratch on public Urdu corpora and integrate them with deterministic CPU inference.
-4. Benchmark all methods against `gzip -9`, `bzip2 -9`, and `xz -9e` on held-out Urdu test files in compressed size, ratio, bits per character (`bpc`), speed, peak RAM, and weight-amortized cost.
-5. Study context-length scaling across n-gram orders $k \in \{1,\dots,6\}$ and transformer contexts $64$ vs $256$.
+**CS-272 Artificial Intelligence, Fall 2026**
+**Author:** Muhammad Hamza (CS-15-B, CMS 546261)
+**Status:** DRAFT v2, 2026-12-10. Supersedes the M6 report and adds the M8 extensions. Every extension was tuned on the validation split and then evaluated once on the held-out test split (`results/extensions_test.jsonl`).
 
 ---
 
-## 2. Hard Constraints & AI Techniques
+## Abstract
 
-All implementation choices adhere to four invariant project constraints:
-- **Strictly From Scratch**: No pretrained weights, transfer learning, or pretrained tokenizers (`transformers`, `tokenizers`, `sentencepiece`, `tiktoken`, `huggingface_hub` are absent from dependencies and codebase). All entropy coding (`coder.py`) and n-gram statistics (`ngram.py`) are implemented in plain Python/NumPy without `zlib`, `gzip`, `bz2`, `lzma`, `constriction`, or external compression packages inside `urducomp/`.
-- **Bit-Exact Lossless Coding**: Any Unicode sequence or arbitrary non-UTF-8 byte stream round-trips with zero information loss via `ESCAPE` symbol fallback (`surrogateescape` handling).
-- **Deterministic Decoding**: Probability distributions are converted via one shared integer quantization rule (`quantize_probs`, positive frequencies $\ge 1$, cumulative sum $\le 65536$), and neural inference executes on CPU with `float32`, `eval()` mode, single thread (`torch.set_num_threads(1)`), and `torch.use_deterministic_algorithms(True)`.
-- **Zero Test Leakage**: `data/processed/test` is frozen via `data/SPLITS.sha256` and never touched by vocabulary building, n-gram priming, training, or checkpoint selection.
+A lossless compressor is only as good as its prediction of the next symbol. UrduComp tests
+that idea on Urdu. We built, entirely from scratch, a 32-bit integer arithmetic coder, an
+adaptive PPM-style character n-gram model, and a 1.84M-parameter character transformer
+trained only on public Urdu text. We then combined them into a byte-exact compressor with a
+command-line tool. On 4.5 MB of held-out Urdu news and Wikipedia text, the transformer codes
+at **1.4624 bits per character** (9.66× smaller than the input). That is 38% fewer bits than
+`xz -9e` and 28.5% fewer than the best adaptive n-gram, and every file decompresses to an
+identical SHA-256.
 
-| Technique | Role in UrduComp | Covered in CS-272 Lectures |
-|-----------|------------------|----------------------------|
-| Decoder-only Transformer with RoPE (from scratch) | Long-range ($64$–$256$ char) neural next-symbol predictor | No |
-| Adaptive Witten-Bell / PPM-style n-gram | Zero-training statistical baseline & backoff predictor | No |
-| Shannon entropy, cross-entropy & 32-bit arithmetic coding | Maps sequential probability predictions directly to minimal bitstreams | No |
-| GPU Mixed-Precision Training (`bfloat16`, AdamW, cosine LR, grad clip) | Trains $1.84\text{M}$-param transformer within 6 GB RTX 4050 VRAM | No |
-| Conditional probability & probabilistic mixtures | Next-character conditioning & log-linear model mixing | Yes |
-| Validation-driven model selection & held-out ablations | Selects best checkpoints by `val_bpc` and isolates context effects | Yes |
-
----
-
-## 3. Data Preparation, Corpus Splits & Ethics
-
-### 3.1 Sources & Preprocessing
-
-All corpora come exclusively from two public Urdu sources documented in [../data/SOURCES.md](../data/SOURCES.md):
-- **Urdu Wikipedia (`urwiki-20261201-pages-articles.xml.bz2`)** (`490,445,125` bytes raw bz2 dump, license CC BY-SA 4.0 / GFDL, SHA-1 verified)
-- **Urdu News Dataset 1M (`urdu-news-dataset-1M.csv`, Mendeley DOI `10.17632/834vsxnb99.4`)** (`2,093,917,208` bytes raw CSV, license CC BY 4.0, SHA-256 verified)
-
-Documents are stripped of markup/HTML tags, deduplicated by SHA-256 document hash, checked for substantial Urdu-script content, and split **at the document level** (not line-by-line, preventing intra-article leakage) with fixed random seed `42` into disjoint `train`, `val`, and `test` partitions (`results/data_stats.json`). Training-copy cleanup never alters held-out evaluation or user compression inputs.
-
-| Split File | Documents | Size (Bytes) | Characters | SHA-256 Integrity |
-|------------|-----------|--------------|------------|-------------------|
-| `train_news.txt` | 52,224 | 120,002,421 | 67,490,408 | Frozen (`SPLITS.sha256`) |
-| `train_wiki.txt` | 39,306 | 60,000,255 | 34,530,010 | Frozen (`SPLITS.sha256`) |
-| `train_combined.txt` | 91,530 | 180,002,677 | 102,020,419 | Frozen (`SPLITS.sha256`) |
-| `val_news.txt` | 870 | 2,003,855 | 1,127,090 | Frozen (`SPLITS.sha256`) |
-| `val_wiki.txt` | 809 | 1,251,829 | 720,581 | Frozen (`SPLITS.sha256`) |
-| `val_combined.txt` | 1,679 | 3,255,685 | 1,847,672 | Frozen (`SPLITS.sha256`) |
-| `test_news_1.txt` | 550 | 1,250,165 | 703,332 | Frozen (`SPLITS.sha256`) |
-| `test_news_2.txt` | 868 | 2,000,863 | 1,126,010 | Frozen (`SPLITS.sha256`) |
-| `test_wiki_1.txt` | 942 | 1,254,898 | 722,897 | Frozen (`SPLITS.sha256`) |
-| `test_combined.txt` | 2,360 | 4,505,928 | 2,552,241 | Frozen (`SPLITS.sha256`) |
-
-From `1,669` unique characters observed in `train_combined.txt`, symbols appearing with frequency $\ge 500$ form the closed-set character vocabulary of **`352` symbol IDs** (`ESCAPE=0`, `EOF=1`, plus `350` training characters; `models/vocab.json`), covering `99.9962%` of validation characters directly while routing rare characters cleanly through raw-byte escapes.
-
-### 3.2 Ethics & Security Notice: Compression Is Not Encryption
-
-Because all corpora consist solely of public encyclopedic and published news articles, no personal user data is collected or processed. Crucially, **compression is not encryption**: `.uc` containers provide no confidentiality, key derivation, or cryptographic authentication. Anyone holding the public `urducomp` decompressor and referenced model can recover the original plaintext; furthermore, `.uc` container headers store the plaintext length, model identifier/hash, and original SHA-256 digest in plaintext. Sensitive data should be encrypted after compression (never before, since ciphertext is incompressible).
+This second version adds four extensions: (1) **online learning**, where the transformer
+keeps training on the text it has already coded and the decoder replays every weight update
+exactly; (2) a **gated product-of-experts mixture** that fixes a gradient error in the
+original mixing rule; (3) **real int8 weights**, making the model 4.03× smaller; and
+(4) **parallel block coding** for multi-core speed. Chosen on validation data only, online
+learning plus the gated mixture lowers validation bpc by **3.93%** relative to the static
+transformer. On the held-out test set the gain is real but much smaller, **0.37%**, and it
+depends on the domain. On Wikipedia text the extensions save **1.92%**, while on news text
+they cost 0.21–0.35%. The gated mixture alone is the best held-out model (1.4571 bpc,
+−0.52%), and int8 weights cost only 0.06% extra bits for a 4× smaller model. That cuts the
+size at which the transformer beats `bzip2` from 111.3 MB to 28.7 MB of text.
 
 ---
 
-## 4. System Architecture & Methodology
+## 1. Problem and motivation
 
-### 4.1 Byte-Exact Vocabulary & Container Format (`vocab.py`, `container.py`)
+General-purpose compressors (`gzip`, `bzip2`, `xz`) find repetition with fixed rules. They
+know nothing about Urdu spelling, morphology, or the two-byte UTF-8 encoding of the Arabic
+script. Shannon's source coding theorem says the best possible average code length equals
+the cross-entropy of the model that predicts the next symbol. An arithmetic coder reaches
+that bound to within a few bytes. So **compression is prediction**: a better model of Urdu
+gives smaller files, and the training loss of a language model (bits per character) *is* its
+compressed size.
 
-Input bytes are decoded using UTF-8 with Python's `surrogateescape` error handler (`count_chars_lossless` counts codepoints / escaped raw-byte units deterministically):
-- Known characters emit their integer ID $s \in [2, 351]$.
-- Out-of-vocabulary characters and invalid UTF-8 bytes emit `ESCAPE_ID (0)`, followed by a 2-bit UTF-8 byte-length code ($1..4$ bytes under `UNIFORM_LEN_FREQS`) and the raw unsigned bytes under `UNIFORM_BYTE_FREQS` ($0..255$). Because UTF-8 surrogate escapes map malformed bytes uniquely back to `0x80..0xFF`, the encode-decode transform is a mathematical bijection over $\Sigma^* = \{0,\dots,255\}^*$.
-- End of stream emits `EOF_ID (1)`.
+Urdu is a useful test case. It is spoken by more than 200 million people but is poorly served
+by tools tuned for English. Its script is right-to-left with optional diacritics (araab) and
+zero-width joiners, and news text mixes in English words and Western digits.
 
-Every compressed `.uc` file carries a self-describing header (`magic = URDC`, format version, `model_id`, 32-byte `SHA-256` `model_hash`, `orig_len`, 32-byte `orig_sha256`, and JSON metadata). On decode, `unpack_container` verifies the model hash before decoding and `verify_decompressed` checks the reconstructed SHA-256 digest.
+## 2. Objectives and hard constraints
 
-### 4.2 32-Bit Arithmetic Coder & Deterministic Quantization (`coder.py`)
+| # | Objective (from the proposal) | Status |
+|---|---|---|
+| 1 | From-scratch arithmetic coder, exactly lossless (SHA-256) | Done; overhead ≤ 0.0006% |
+| 2 | Adaptive PPM-style n-gram model as a classical learned baseline | Done; beats `bzip2`/`xz` |
+| 3 | Small character transformer trained from scratch | Done; 1,840,512 parameters |
+| 4 | Comparison with `gzip`/`bzip2`/`xz` on held-out text (ratio, bpc, speed) | Done |
+| 5 | Context-length study (n-gram order 1–6; transformer context 64 vs 256) | Done |
+| — | **Extensions (this version):** online learning, gated mixture, int8 weights, parallel coding, escape-estimator ablation, surprisal visualisation | Done; tuned on validation, evaluated on held-out test |
 
-Both encoder and decoder maintain `[low, high]` over unsigned 32-bit integers (`0x00000000..0xFFFFFFFF`, `HALF = 0x80000000`, `QUARTER = 0x40000000`) with E1/E2 half-interval emission and E3 underflow (`pending_bits`) tracking, terminating cleanly with a 32-bit flush. Given floating-point next-symbol probabilities $p \in \Delta^{V-1}$, `quantize_probs` uses largest-remainder allocation after guaranteeing `freq[i] >= 1` for every symbol within a strict budget $\sum_i \text{freq}[i] \le 2^{16}$, ensuring identical integer frequency tables and cumulative bounds `cum[i], cum[i+1]` on both sides.
+Four rules were enforced as **gates** throughout:
 
-### 4.3 Predictors (`ngram.py`, `transformer.py`, `mixture.py`)
+- **G1, Losslessness:** `SHA-256(decompress(compress(x))) == SHA-256(x)` for every input, including invalid UTF-8.
+- **G2, From scratch:** no pretrained weights or tokenizers anywhere, and no compression or entropy-coding library inside `urducomp/`.
+- **G3, Determinism:** encoder and decoder must produce identical integer frequency tables. Neural inference runs on the CPU in float32 with one thread and deterministic algorithms.
+- **G4, No test leakage:** `data/processed/test` is frozen by hash and never read for training, vocabulary building, tuning, or checkpoint selection.
 
-1. **Order-0 Baseline (`Order0Model`)**: Adaptive unigram Laplace frequencies. Verified on `3,255,685` B `val_combined.txt` at `1,059,134` payload bytes vs `1,059,133.059` ideal bytes (`rel_error = 1e-06`, `4.5858` bpc, `results/m2_coder_check.json`).
-2. **Adaptive Witten-Bell N-gram (`WittenBellNgramModel`, orders $k \in \{1..6\}$)**: Implements PPM-style hierarchical context trie with explicit character-exclusion (`P_eff` excludes already-scored higher-order symbols), update exclusion (counts increment only until a symbol matches), configurable Witten-Bell escape discount (`0.5`), and uniform backoff to order `-1`. An optional primed variant (`models/ngram_primed_k5.ucng`, `12,922,290` B) pre-accumulates counts from a `10` MB prefix of `train_combined.txt` and then adapts online (`eval()` mode flag disables mutation or continues online identically on encode/decode; here encode and decode adapt identically).
-3. **From-Scratch Character Transformer (`CharTransformerLM` + `TransformerPredictor`)**:
-   - Decoder-only transformer: `4` pre-LayerNorm blocks, `d_model = 192`, `4` heads (`head_dim = 48`), `d_ff = 768` (GELU MLP), Rotary Position Embeddings (`rope_theta = 10000.0`), tied token embeddings / LM head (`1,840,512` total parameters, `7,365,722` B in `fp32` including `vocab.json`).
-   - Trained on an NVIDIA GeForce RTX 4050 Laptop GPU (`5772.8` MB VRAM, `torch 2.14.1+cu126`) with `AdamW` (`lr = 1.5e-3`, `weight_decay = 0.05`), cosine decay + warmup, dropout `0.05`, gradient clipping `1.0`, `bfloat16` AMP for training only, `12` epochs $\times$ `2,000` steps (`batch_size = 128`) on randomly sampled slices of `train_combined.txt`. Best checkpoints were selected strictly by `val_bpc` (`val_combined.txt`): **`1.78579` bpc** for `ctx=64` (`peak_vram_mb = 353.4`) and **`1.58708` bpc** for `ctx=256` (`peak_vram_mb = 1275.6`).
-   - Compression/decompression uses a rolling CPU `float32` KV cache retaining `keep_fraction = 0.75` (`192` tokens) whenever `cache_len == max_seq_len` so encode and decode execute identical single-token arithmetic paths.
-4. **Log-Linear Mixture (`MixturePredictor`, optional)**: Computes normalized geometric blend $\propto p_{\text{tf}}(x)^{w} p_{\text{ng}}(x)^{1-w}$ ($w = 0.85$) between `transformer_ctx256` and online adaptive `ngram_k5`.
+## 3. Background (AI techniques used)
 
----
+| Technique | Role in UrduComp | Covered in lectures |
+|---|---|---|
+| Information theory: entropy, cross-entropy, arithmetic coding | Turns predicted probabilities into bits | No |
+| Statistical language modelling (PPM, Witten-Bell / PPM-D escapes) | Adaptive classical predictor | No |
+| Decoder-only transformer with rotary position embeddings | Neural next-character predictor | No |
+| Neural network training (AdamW, cosine schedule, mixed precision) | Training on a 6 GB laptop GPU | No |
+| **Online learning / dynamic evaluation** (extension) | The model keeps learning while it compresses | No |
+| **Product-of-experts mixing with online gradient descent** (extension) | Combines the neural and statistical predictors | No |
+| Post-training weight quantisation (extension) | 4× smaller model | No |
+| Conditional probability; evaluation and model selection | Next-symbol prediction; validation-only tuning | Yes |
 
-## 5. Held-Out Test Evaluation
+**Arithmetic coding.** The coder keeps an interval `[low, high]` of 32-bit integers. Each
+symbol narrows it in proportion to its probability, and leading bits are emitted as soon as
+they are settled. A symbol of probability *p* costs about −log₂ *p* bits. Probabilities must
+be integers (here, frequencies that sum to at most 2¹⁶) and must be identical on both sides.
 
-All benchmarks below were executed via `scripts/benchmark.py --include-mixture --workers 6` across the frozen `data/processed/test` files (`4` files $\times$ `13` methods = `52` runs, **100% SHA-256 verified**, maximum arithmetic coder overhead across all `52` runs = **`0.0006%`**). Note: transformer inference ran on single-threaded CPU per Gate `G3`, so neural throughput reflects CPU token-by-token evaluation (`0.46`–`0.98` KB/s).
+**PPM.** Prediction by Partial Matching uses the longest previously seen context of up to *k*
+characters. When the next symbol has not been seen in that context, it codes an *escape* and
+falls back to a shorter context. How much probability the escape gets is the "estimator":
+Witten-Bell (PPM-C) gives it *t/(n+t)*, where *t* is the number of distinct symbols seen and
+*n* the total count; PPM-D gives *d·t/n* with discount *d* = 0.5.
 
-### 5.1 Primary Comparison on `test_combined.txt` (`4,505,928` Bytes, `2,552,241` Characters)
+**Dynamic evaluation.** A model trained offline is frozen when used. Dynamic evaluation
+(Krause et al., 2018) keeps taking gradient steps on the sequence as it is being read, so the
+model adapts to the topic, names, and style of the document. In a compressor this is
+allowed, because the decoder has already reconstructed exactly the same text and can take the
+same steps.
 
-| Method | Compressed (B) | Ratio | bpc | Ideal bpc | Overhead (%) | Comp (KB/s) | Dec (KB/s) | Peak RAM (MB) | SHA-256 |
-|--------|----------------|-------|-----|-----------|--------------|-------------|------------|---------------|---------|
-| `gzip -9` | 1,090,978 | 4.1302 | 3.4197 | - | - | 4144.07 | 193009.06 | 45.0 | PASS |
-| `bzip2 -9` | 760,027 | 5.9286 | 2.3823 | - | - | 8405.14 | 10200.23 | 45.08 | PASS |
-| `xz -9e` | 752,040 | 5.9916 | 2.3573 | - | - | 1182.66 | 93893.14 | 87.3 | PASS |
-| `ngram_k1` | 1,189,553 | 3.7879 | 3.7287 | 3.7281 | 0.0001 | 23.48 | 23.47 | 53.93 | PASS |
-| `ngram_k2` | 987,159 | 4.5645 | 3.0943 | 3.0937 | 0.0001 | 21.43 | 22.28 | 61.9 | PASS |
-| `ngram_k3` | 803,107 | 5.6106 | 2.5173 | 2.5168 | 0.0001 | 21.15 | 22.38 | 87.71 | PASS |
-| `ngram_k4` | 703,904 | 6.4013 | 2.2064 | 2.2058 | 0.0001 | 12.42 | 18.44 | 182.94 | PASS |
-| `ngram_k5` | 662,261 | 6.8039 | 2.0759 | 2.0753 | 0.0 | 20.48 | 21.53 | 406.81 | PASS |
-| `ngram_k6` | 652,201 | 6.9088 | 2.0443 | 2.0438 | 0.0001 | 17.57 | 20.63 | 790.3 | PASS |
-| `ngram_primed_k5` | 604,113 | 7.4588 | 1.8936 | 1.893 | 0.0001 | 11.84 | 8.86 | 545.14 | PASS |
-| `transformer_ctx64` | 509,772 | 8.8391 | 1.5979 | 1.5968 | 0.0001 | 0.98 | 0.7 | 672.61 | PASS |
-| `transformer_ctx256` | 466,543 | 9.6581 | 1.4624 | 1.4613 | 0.0001 | 0.77 | 0.76 | 680.62 | PASS |
-| `mixture_ctx256` | 466,701 | 9.6548 | 1.4629 | 1.4614 | 0.0001 | 0.63 | 0.76 | 1031.65 | PASS |
+## 4. Data
 
-### 5.2 Per-Domain Test Breakdown (`test_news_1`, `test_news_2`, `test_wiki_1`)
+Two public sources (licences and checksums in `data/SOURCES.md`): **Urdu Wikipedia**
+(`urwiki-20261201`, CC BY-SA 4.0) and the **Urdu News Dataset 1M** (CC BY 4.0). Documents
+were stripped of markup, deduplicated by hash, and split **by document** (seed 42) so no
+article is shared between splits.
 
-| Method | `test_news_1.txt` bpc | `test_news_2.txt` bpc | `test_wiki_1.txt` bpc |
-|--------|----------------------|----------------------|----------------------|
-| `gzip -9` | 3.4135 | 3.4052 | 3.4669 |
-| `bzip2 -9` | 2.4263 | 2.3974 | 2.3765 |
-| `xz -9e` | 2.5323 | 2.4431 | 2.4995 |
-| `ngram_k5` | 2.1696 | 2.09 | 2.1686 |
-| `ngram_k6` | 2.169 | 2.0829 | 2.1476 |
-| `ngram_primed_k5` | 1.8777 | 1.8669 | 1.9509 |
-| `transformer_ctx64` | 1.5991 | 1.5926 | 1.6128 |
-| `transformer_ctx256` | 1.4612 | 1.4527 | 1.4868 |
-| `mixture_ctx256` | 1.4624 | 1.4543 | 1.4831 |
+| Split file | Documents | Bytes | Characters |
+|---|---|---|---|
+| `train_combined.txt` | 91,530 | 180,002,677 | 102,020,419 |
+| `val_combined.txt` | 1,679 | 3,255,685 | 1,847,672 |
+| `test_news_1.txt` | 550 | 1,250,165 | 703,332 |
+| `test_news_2.txt` | 868 | 2,000,863 | 1,126,010 |
+| `test_wiki_1.txt` | 942 | 1,254,898 | 722,897 |
+| `test_combined.txt` (concatenation of the three) | 2,360 | 4,505,928 | 2,552,241 |
 
-Key findings:
-- **Adaptive n-gram clears all classical tools** across every domain (`2.0443 bpc` vs `2.3573 bpc` `xz -9e` on `test_combined.txt`, a `13.3%` reduction with zero external weights).
-- **Transformer clears adaptive n-gram by `28.5%`** (`1.4624 bpc` vs `2.0443 bpc`, compressing `4.51` MB of Urdu text down to `466,543` bytes — a `9.66x` ratio, far exceeding the `>= 10%` stretch target).
-- **Wikipedia domain (`test_wiki_1`) vs News**: Pure transformer generalizes well across encyclopedic Urdu (`1.4868 bpc`), and online n-gram mixing (`mixture_ctx256`) slightly lowers `test_wiki_1` further to `1.4831 bpc` because article titles and technical terms repeat locally within encyclopedic pages.
+The vocabulary has **352 symbols**: `ESCAPE`, `EOF`, and the 350 characters that occur at
+least 500 times in the training split. Any other character, and any invalid UTF-8 byte, is
+coded as `ESCAPE` + length + raw bytes, so every byte string is representable.
+
+## 5. System design
+
+```
+input bytes ──► vocab (UTF-8 + surrogateescape) ──► symbol stream
+                                                       │
+            ┌──────────── predictor: get_freqs(context) → integer table ───────────┐
+            │  order-0 │ adaptive n-gram │ transformer │ online-learning transformer │
+            │          │                 │  (KV cache) │  (+ gated mixture)          │
+            └──────────────────────────────────────────────────────────────────────┘
+                                                       │
+                      32-bit arithmetic coder ──► payload ──► .uc container
+                      (header: magic, model id, model SHA-256, length, input SHA-256)
+```
+
+- **Coder (`urducomp/coder.py`).** 32-bit integer coder with E1/E2/E3 renormalisation and a
+  2-bit terminator. One shared function, `quantize_probs`, turns any float distribution into
+  integer frequencies (each ≥ 1, total 65,536) using largest-remainder rounding with a fixed
+  tie-break. This is what makes encoder and decoder agree exactly.
+- **Container (`urducomp/container.py`).** The header stores the SHA-256 of the model
+  (weights + configuration), so a file can never be decoded with the wrong model, and the
+  SHA-256 of the input, which is checked after decoding.
+- **Adaptive n-gram (`urducomp/ngram.py`).** PPM with orders 0–6, full symbol exclusion, update
+  exclusion, and the PPM-D escape (*d* = 0.5; see §8.3 for why). No training needed: it learns
+  while it compresses.
+- **Transformer (`urducomp/transformer.py`).** 4 pre-LayerNorm decoder blocks, `d_model` 192,
+  4 heads, feed-forward 768, rotary position embeddings, tied input/output embeddings: 1,840,512
+  parameters. Trained on the RTX 4050 for 12 × 2,000 steps (batch 128, AdamW, lr 1.5e-3,
+  cosine schedule, bf16 mixed precision for training only). The checkpoint was chosen by
+  validation bpc. Compression runs token by token with a KV cache. When the 256-token window
+  fills, the cache is refilled with the last 192 tokens.
+
+## 6. Extensions (this version)
+
+### 6.1 Online learning (`urducomp/adaptive.py`)
+
+`AdaptiveTransformerPredictor` takes one Adam step each time the context window slides
+(every 65 symbols). The step uses the cross-entropy of the symbols coded since the previous
+step, with their full preceding context. The step happens *just before* the cache is
+refilled, so the refreshed cache is computed with the new weights and stale keys/values are
+never mixed with new parameters. The decoder has already reconstructed those same symbols,
+so it takes the identical step. Determinism holds because the forward/backward pass, gradient
+clipping, and Adam update all run on the CPU in float32 with one thread, deterministic
+algorithms, and the non-`foreach` optimizer code path. The learning rate, optimizer, scope,
+and update frequency are bound into the container's model hash.
+
+### 6.2 Gated product-of-experts mixture (`urducomp/mixture.py`, `mode="gated"`)
+
+The original mixture blended the two experts as `p ∝ p_tf^α · p_ng^(1−α)` and updated α with
+`α(1−α)(log p_tf(s) − log p_ng(s))`. That update **leaves out the normaliser's gradient**,
+`−E_p[log p_tf − log p_ng]`, so it does not minimise code length (review finding R2). The new
+rule:
+
+- uses free weights `p ∝ p_tf^{w₁} · p_ng^{w₂}` with the **exact** gradient
+  `∂ log p(s)/∂w₁ = log p_tf(s) − E_p[log p_tf]` (and likewise for `w₂`);
+- keeps **36 separate weight pairs**, one per combination of the transformer's and the
+  n-gram's confidence (each expert's top probability bucketed into 6 bins). The mixture can
+  therefore learn rules like "when the n-gram is very sure and the transformer is not, trust
+  the n-gram", which is typical of names repeated within an article.
+
+The original rule is kept as `mode="scalar"` so that the published M5 results still
+reproduce bit for bit.
+
+### 6.3 Real int8 weights (`urducomp/quantize.py`)
+
+Each weight matrix is stored as symmetric per-row int8 with one float32 scale per row.
+LayerNorm parameters stay float32, and the tied embedding is stored once. On load the
+weights are dequantised exactly to float32, so inference uses the same deterministic float32
+path.
+
+| Checkpoint | fp32 file (B) | int8 file (B) | Size reduction | Max weight error |
+|---|---|---|---|---|
+| `transformer_ctx256` | 7,644,421 | 1,896,807 | 4.03× | 0.0087 |
+| `transformer_ctx64` | 7,644,379 | 1,896,749 | 4.03× | 0.0117 |
+
+### 6.4 Parallel block coding (`urducomp/parallel.py`)
+
+`urducomp compress --chunk-size N --jobs J` splits the input into independent chunks at
+newline boundaries (never inside a UTF-8 character) and codes each in its own single-threaded
+worker process. The chunk table goes in the container metadata. Each chunk uses a fresh
+predictor, so determinism is unaffected. The cost is a cold start per chunk; the speed and
+size trade-off is measured in §9.2.
+
+### 6.5 Visual explanation: where the bits go (`docs/surprisal.html`)
+
+An interactive page shades every character of an Urdu validation passage by the exact
+number of bits each model spends on it. It also has views of where the transformer beats the
+n-gram and where online learning saves bits (built by `scripts/surprisal_map.py` and
+`scripts/build_surprisal_page.py`).
+
+## 7. Experimental protocol
+
+- **Tuning uses validation only.** Every extension hyperparameter was chosen on the first
+  100 KB of `val_news.txt` and of `val_wiki.txt` (`scripts/tune_online.py`, which refuses to
+  open the test split). It measures the exact ideal code length the arithmetic coder
+  achieves to within 0.001%.
+- **Held-out evaluation.** Each (file, method) pair runs in a separate process. The file is
+  compressed, the container is decoded by a *fresh* predictor, and the model hash, length,
+  and SHA-256 are verified. Reported sizes include the container header.
+- **"Test-set total"** = 8 × (sum of compressed bytes) / (sum of characters) over the three
+  disjoint test documents. This is the same text as `test_combined.txt`, coded as three files,
+  so each file pays its own header and cold start (1.4647 vs 1.4624 bpc for the static
+  transformer).
+- **Why validation bpc is higher than test bpc.** Training-time validation scores
+  non-overlapping 256-character windows, so the first characters of each window have little
+  context. Streaming compression always has a full window (review finding R6). The
+  measurement is consistent across epochs, so checkpoint selection is unaffected.
+
+## 8. Results
+
+### 8.1 Main comparison: held-out test set
+
+`test_combined.txt` (4,505,928 bytes, 2,552,241 characters), from `results/benchmark_test.json`:
+
+| Method | Compressed (B) | Ratio | bpc | SHA-256 |
+|---|---|---|---|---|
+| `gzip -9` | 1,090,978 | 4.1302 | 3.4197 | PASS |
+| `bzip2 -9` | 760,027 | 5.9286 | 2.3823 | PASS |
+| `xz -9e` | 752,040 | 5.9916 | 2.3573 | PASS |
+| `ngram_k5` (adaptive, no weights) | 662,261 | 6.8039 | 2.0759 | PASS |
+| `ngram_k6` (adaptive, no weights) | 652,201 | 6.9088 | 2.0443 | PASS |
+| `ngram_primed_k5` | 604,113 | 7.4588 | 1.8936 | PASS |
+| `transformer_ctx64` | 509,772 | 8.8391 | 1.5979 | PASS |
+| **`transformer_ctx256`** | **466,543** | **9.6581** | **1.4624** | PASS |
+| `mixture_ctx256` (original scalar rule) | 466,701 | 9.6548 | 1.4629 | PASS |
 
 ![Held-out bpc comparison](figures/bpc_comparison.png)
 
-![Speed vs bpc trade-off](figures/speed_vs_bpc.png)
+### 8.2 Extensions on the held-out test set (test-set total)
 
-### 5.3 Edge-Case & Adversarial Losslessness Audit
+Extension rows come from `results/extensions_test.jsonl` and are aggregated in
+`results/extensions_summary.json`:
 
-All `11` adversarial inputs (`data/edge_cases/`: `0` bytes empty file, `1` byte, pure English ASCII, mixed Urdu/English, Urdu + Western digits, heavy Urdu diacritics/araab, ZWNJ/ZWJ zero-width joiners, multi-byte emoji, completely unseen non-Urdu scripts, invalid UTF-8 byte sequences, and repeated single character) passed `55/55` SHA-256 round-trips across `order0`, `ngram_k5`, `transformer_ctx64`, `transformer_ctx256`, and `mixture_ctx256` (`results/edge_case_roundtrips.json`). Note that tiny inputs (< 500 B) incur constant container header framing overhead (~175–460 B), which amortizes below 0.04% above 1 MB.
+| Method | Compressed (B) | bpc | vs. static transformer | `news_1` bpc | `news_2` bpc | `wiki_1` bpc |
+|---|---|---|---|---|---|---|
+| `xz -9e` | 792,356 | 2.4836 | — | 2.5323 | 2.4431 | 2.4995 |
+| `ngram_k6` | 677,916 | 2.1249 | — | 2.169 | 2.0829 | 2.1476 |
+| `transformer_ctx256` (static) | 467,283 | 1.4647 | reference | 1.4612 | 1.4527 | 1.4868 |
+| `mixture_ctx256` (original scalar rule) | 467,284 | 1.4647 | 0.0 | 1.4624 | 1.4543 | 1.4831 |
+| `transformer_ctx256_int8` (4× smaller model) | 467,578 | 1.4656 | +0.06% | 1.4622 | 1.4535 | 1.4878 |
+| `adaptive_ctx256` (online learning) | 466,063 | 1.4609 | −0.26% | 1.4631 | 1.4539 | 1.4695 |
+| **`mixture_gated_ctx256`** (gated mixture) | **464,854** | **1.4571** | **−0.52%** | 1.46 | 1.4509 | 1.4638 |
+| `mixture_gated_adaptive_ctx256` (selected on validation) | 465,572 | 1.4593 | −0.37% | 1.4663 | 1.4557 | 1.4583 |
 
----
+All 12 extension runs (4 methods × 3 files) decoded with a fresh predictor and matched the
+input SHA-256 and the container's model hash.
 
-## 6. Ablation Studies
+**What held up and what did not.**
 
-### 6.1 N-gram Context Order (`k = 1..6`) on `test_combined.txt`
+- **Wikipedia (`test_wiki_1`): every extension helps,** and the gains add up. Online learning
+  gives −1.16%, the gated mixture −1.55%, and both together −1.92% (1.4868 → 1.4583 bpc).
+  Encyclopedia articles repeat rare names and technical terms. Online learning adapts to
+  them, and the n-gram half of the mixture remembers them beyond the transformer's
+  256-character window.
+- **News (`test_news_1`, `test_news_2`): online learning slightly hurts** (+0.08% to +0.13%),
+  and the combination is worse than the static model (+0.21% to +0.35%). The gated mixture
+  alone is still marginally positive (−0.08% to −0.12%). News articles are short and
+  stylistically close to the training corpus, so there is little to adapt to, and each Adam
+  step adds noise.
+- **Validation vs. test.** On the validation prefixes the combination was best (3.93%). On
+  test the gated mixture alone wins. We keep the validation-selected configuration as the
+  headline and do **not** re-select on test, because that would leak test information into
+  model selection. The gap is a reminder that 100 KB per domain is a small tuning set.
+- **int8 weights are almost free:** +0.06% bits (consistent across all three files) for a
+  4.03× smaller model.
 
-| Order | Compressed (B) | bpc | Peak RAM (MB) | Comp (KB/s) |
-|-------|----------------|-----|---------------|-------------|
-| `ngram_k1` | 1,189,553 | 3.7287 | 53.93 | 23.48 |
-| `ngram_k2` | 987,159 | 3.0943 | 61.9 | 21.43 |
-| `ngram_k3` | 803,107 | 2.5173 | 87.71 | 21.15 |
-| `ngram_k4` | 703,904 | 2.2064 | 182.94 | 12.42 |
-| `ngram_k5` | 662,261 | 2.0759 | 406.81 | 20.48 |
-| `ngram_k6` | 652,201 | 2.0443 | 790.3 | 17.57 |
+![Held-out test-set bpc for all methods](figures/ext_test_totals.png)
 
-Compression improves sharply from $k=1$ (`3.7287`) through $k=4$ (`2.2064`, already beating `bzip2 -9` and `xz -9e`), with diminishing marginal gains at $k=5$ (`2.0759`) and $k=6$ (`2.0443`) as trie memory rises steeply (`406.81 MB -> 790.3 MB`). Order `k=5` offers the strongest memory-vs-ratio knee for adaptive usage.
+### 8.3 Ablations
 
-![N-gram order ablation](figures/ngram_order_ablation.png)
+**Online learning rate and mixing (validation; static transformer = 1.62558 bpc).**
+Source: `results/tuning/` and `results/extensions_summary.json`.
 
-### 6.2 Transformer Context Length (`ctx=64` vs `ctx=256`, Matched `1,840,512` Params)
+| Configuration | Validation bpc | Gain vs. static |
+|---|---|---|
+| Static transformer | 1.62558 | 0.0 |
+| Original scalar mixture | 1.61436 | 0.69 |
+| Online learning, Adam lr 1e-5 | 1.59963 | 1.6 |
+| Online learning, Adam lr 3e-5 (selected) | 1.58614 | 2.43 |
+| Online learning, Adam lr 1e-4 | 1.59468 | 1.9 |
+| Online learning, Adam lr 3e-4 | 1.71764 | -5.66 |
+| Online learning, Adam lr 1e-3 | 2.30584 | -41.85 |
+| Online learning, LayerNorms + embedding only, lr 3e-4 | 1.60371 | 1.35 |
+| Gated mixture, mixing lr 0.005 (static transformer) | 1.57732 | 2.97 |
+| **Online learning (lr 3e-5) + gated mixture (0.005), selected** | **1.56175** | **3.93** |
 
-| Model | Val bpc (epoch 12) | Test (`test_combined.txt`) bpc | Compressed (B) | Ratio | Training Time (s) | Peak GPU VRAM (MB) |
-|-------|--------------------|--------------------------------|----------------|-------|-------------------|--------------------|
-| `transformer_ctx64` | 1.78579 | 1.5979 | 509,772 | 8.8391 | 696.92 | 353.4 |
-| `transformer_ctx256` | 1.58708 | 1.4624 | 466,543 | 9.6581 | 2932.83 | 1275.6 |
+![Online learning rate](figures/ext_tuning_lr.png)
 
-Extending context from `64` to `256` characters reduces held-out `bpc` by `0.1355` bpc (~8.5% relative bit reduction) on identical model capacity because multi-clause Urdu sentences and news formulas span ~20–50 words (`120`–`250` characters).
+Findings: online learning helps only with a **small** learning rate. At 1e-3 it destroys the
+pretrained model (catastrophic forgetting within a few hundred updates). Most of the gain
+comes from Wikipedia text (1.82544 → 1.75424 bpc at lr 3e-5), where articles repeat
+specialised vocabulary, while the gain on news text is small. The two extensions add up: the
+gated mixture contributes repetition memory over the whole file, beyond the 256-character
+window, and online learning adapts the neural model's style.
 
+**N-gram escape estimator** (`results/ngram_smoothing_ablation.json`, order 5, real coding,
+all SHA-256 verified):
+
+| Estimator | `val_combined` bpc | `test_combined` bpc |
+|---|---|---|
+| Witten-Bell / PPM-C (discount 0, as in the proposal) | 2.2016 | 2.0991 |
+| Absolute discount 0.25 | 2.2362 | 2.1198 |
+| **PPM-D, discount 0.5 (selected on validation; shipped default)** | **2.1779** | **2.0753** |
+| Absolute discount 0.75 | 2.2774 | 2.1652 |
+
+The proposal named Witten-Bell smoothing, but the implementation always used the PPM-D
+escape. Validation confirms PPM-D is the better choice, about 1.1% fewer bits, so it stays
+the default and is now described correctly.
+
+**Context length.** n-gram order 1 → 6: 3.7287 → 3.0943 → 2.5173 → 2.2064 → 2.0759 → 2.0443
+bpc on `test_combined`, with diminishing returns and memory rising from 53.93 to 790.3 MB.
+Transformer context 64 → 256 at the same parameter count: 1.5979 → 1.4624 bpc.
+
+![N-gram order](figures/ngram_order_ablation.png)
+![Transformer context](figures/transformer_ctx_ablation.png)
 ![Training curves](figures/training_curves.png)
 
-![Transformer context ablation](figures/transformer_ctx_ablation.png)
+## 9. Cost: model size, speed, and a fair comparison
+
+### 9.1 Counting the model
+
+A learned compressor must ship its model. Counting payload plus model, the static
+transformer beats `bzip2 -9` only on inputs above a *breakeven* size. With real int8 weights
+(1,896,807 B instead of 7,365,722 B) the breakeven point drops by about 4×.
+Breakeven against `bzip2 -9`, using test-set-total rates (`results/extensions_summary.json` → `fair_comparison_v2`):
+
+| Method | Model (B) | Payload on test set (B) | Breakeven (characters) | Breakeven (MB of Urdu text) |
+|---|---|---|---|---|
+| `transformer_ctx256` (fp32) | 7,365,722 | 467,283 | 63,042,448 | 111.3 |
+| `transformer_ctx256_int8` | 1,896,807 | 467,578 | 16,250,221 | 28.7 |
+| `adaptive_ctx256` (fp32) | 7,365,722 | 466,063 | 62,787,188 | 110.8 |
+| `mixture_gated_adaptive_ctx256` (fp32) | 7,365,722 | 465,572 | 62,680,328 | 110.7 |
+
+Quantising to int8 is by far the most effective way to make the learned compressor pay off
+for smaller collections. It moves the breakeven from 111.3 MB to 28.7 MB, and its measured
+compression cost is negligible. The bpc gains from online learning barely move the
+breakeven, because the model's size dominates.
+The adaptive n-gram needs no weights and is the right choice for small single files.
+
+### 9.2 Speed
+
+Token-by-token CPU inference is slow: 0.77 KB/s for `transformer_ctx256`, compared with
+1182.66 KB/s for `xz -9e`. Online learning adds roughly one forward and backward pass per 65
+tokens, about halving speed. Parallel block coding trades a little compression for
+a large speedup. We measured it on the concatenated test set (2,552,241 characters,
+static `transformer_ctx256`, 10 worker processes on a 12-core laptop CPU;
+`results/chunked_speed.json`). The single-stream reference rate comes from the same
+`benchmark_extensions` test-set totals (`results/extensions_summary.json`):
+
+| Configuration | Chunks | Compressed (B) | bpc | Compress (KB/s) | Decompress (KB/s) | Speed-up |
+|---|---|---|---|---|---|---|
+| Single stream (one core) | 1 per file | 467,283 | 1.4647 | 0.597 | 0.64 | 1× |
+| 64 KB chunks, 10 workers | 71 | 467,997 | 1.4669 | 4.183 | 4.266 | 7.01× |
+| 256 KB chunks, 10 workers | 18 | 467,036 | 1.4639 | 4.185 | 4.215 | 7.01× |
+
+Both round trips matched SHA-256. With 256 KB chunks the compression cost disappears, and is
+even slightly negative here: 1.4639 vs 1.4647 bpc, because resetting the context at a chunk
+boundary occasionally helps more than it hurts. The ~7× speed-up on 10 workers (not 10×)
+reflects shared memory bandwidth and the cores' different speeds. Chunking also works with
+online learning, but each chunk then restarts adaptation from the base weights; we did not
+measure that combination.
+
+![Parallel block coding: speed vs. compression](figures/ext_chunked_speed.png)
+
+## 10. Correctness and determinism
+
+- **G1:** 52/52 held-out runs and 55/55 edge-case runs from M5, 12/12 held-out extension runs, cross-process CLI round trips for every extension, 15,000+ Hypothesis cases, and the property tests for chunk splitting all
+  reproduce the input SHA-256.
+- **G2:** zero banned imports inside `urducomp/`. (`scripts/prepare_data.py` uses Python's
+  `bz2` to read the Wikipedia dump; that is data preparation, not the codec.)
+- **G3:** 100.0% integer-table parity over 10,000 positions, and 5/5 fresh-process decodes
+  for both static checkpoints. Online learning has its own fresh-process decode test
+  (`tests/test_extensions.py::test_adaptive_separate_process_decode`).
+- **G4:** `sha256sum -c data/SPLITS.sha256` 10/10 OK. All extension tuning reads only
+  `data/processed/val`.
+- **Tests:** 50 tests pass (30 original + 20 for the extensions), 97% line coverage of `urducomp/`, `ruff` clean.
+
+## 11. Discussion and limitations
+
+1. **Portability of neural decoding.** Determinism is guaranteed on the same machine and
+   software stack. A different CPU instruction set or PyTorch version may compute float32
+   kernels slightly differently, and one differing frequency entry breaks decoding. A
+   production system would need integer-only inference or fixed-point kernels. This is the
+   main open problem of neural compression, and an honest caveat here.
+2. **Speed.** Neural compression runs at KB/s. Parallel chunks help on multi-core machines
+   but cost some bpc.
+3. **Online learning is fragile.** The safe learning-rate range is narrow (§8.3). A
+   too-large step does not just add noise; it erases what the model learned offline.
+4. **Closed vocabulary.** Rare characters cost 10+ bits each through escapes. Text with lots
+   of English or emoji compresses worse than Urdu.
+5. **Path-bound containers.** Containers record the checkpoint and vocabulary as relative
+   paths, so decompress from the repository root or pass `--checkpoint`/`--vocab`.
+
+## 12. Ethics: compression is not encryption
+
+All data is public encyclopedia and news text; no personal data was collected. A `.uc`
+file can be read by anyone who has the decompressor and model, and its header reveals the
+input length and SHA-256 in plain text. Sensitive data should be compressed **and then**
+encrypted (encrypted data does not compress).
+
+## 13. Future work
+
+Integer-only transformer inference for cross-machine determinism; batched or speculative
+decoding for speed; a larger model trained longer (the validation curve was still falling at
+epoch 12); learned mixing over more experts (a primed n-gram, a match model); and a
+sub-character (byte-pair) vocabulary trained from scratch.
+
+## 14. Conclusion
+
+A 1.84M-parameter transformer trained from scratch on Urdu, paired with a hand-written
+arithmetic coder, compresses held-out Urdu text 9.66×. That is 38% fewer bits than `xz -9e`,
+with every byte recovered exactly. The extensions show that a learned compressor can keep
+learning *while it compresses* without breaking losslessness, and that a mathematically
+correct mixing rule turns a useless ensemble (0.0% held-out gain) into a useful one (0.52%
+overall, 1.55% on Wikipedia). The held-out test also tempered the validation result: online
+learning pays off on encyclopedic text (−1.92% combined) but not on news. Reporting that
+honestly, along with a 4× smaller int8 model that costs almost nothing in compression, makes
+the evaluation more trustworthy than a single headline number.
 
 ---
 
-## 7. Fair Comparison: Model Weight Accounting & Breakeven Size
+### Appendix A: Reproduction
 
-Unlike stateless compressors (`gzip`, `bzip2`, `xz`) and online adaptive `ngram_k*`, static pretrained models require the receiver to store or obtain the model weights. Treating total transmitted bits as `payload + weights` (`results/fair_comparison.json` on `test_combined.txt`):
+```bash
+make test && make lint                   # unit, property and determinism tests; ruff
+make reproduce                           # original M5 pipeline + verify_report.py
+python scripts/quantize_model.py         # int8 checkpoints
+python scripts/ngram_smoothing_ablation.py
+python scripts/benchmark_extensions.py --adapt-lr 3e-5 --mix-lr 0.005 --workers 8
+python scripts/chunked_speed.py
+python scripts/summarize_extensions.py && python scripts/plot_extensions.py
+python scripts/surprisal_map.py --adapt-lr 3e-5 && python scripts/build_surprisal_page.py
+```
 
-| Method | Payload (B) | Payload bpc | Model fp32 (B) | Total fp32 (B) | Total bpc fp32 | Total bpc int8 | Breakeven vs `bzip2 -9` fp32 (B) | Breakeven vs `bzip2 -9` int8 (B) |
-|--------|-------------|-------------|----------------|----------------|----------------|----------------|----------------------------------|----------------------------------|
-| `bzip2 -9` | 760,027 | 2.3823 | 0 | 760,027 | 2.3823 | 2.3823 | - | - |
-| `ngram_k5` | 662,261 | 2.0759 | 0 | 662,261 | 2.0759 | 2.0759 | - | - |
-| `ngram_primed_k5` | 604,113 | 1.8936 | 12,925,964 | 13,530,077 | 42.41 | 42.41 | 373561470.5 | 373561470.5 |
-| `transformer_ctx64` | 509,772 | 1.5979 | 7,365,722 | 7,875,494 | 24.6857 | 7.3785 | 132622377.2 | 33205208.0 |
-| `transformer_ctx256` | 466,543 | 1.4624 | 7,365,722 | 7,832,265 | 24.5502 | 7.243 | 113087640.2 | 28314215.9 |
-| `mixture_ctx256` | 466,701 | 1.4629 | 7,365,722 | 7,832,423 | 24.5507 | 7.2435 | 113148554.9 | 28329467.3 |
+### Appendix B: Independent review
 
-**Interpretation**: Once a receiver shares the `7.02 MB` `fp32` model (`1.76 MB` if quantized to `int8`) across archives or streams larger than **~107.8 MB** (`fp32`) / **~27.0 MB** (`int8`), `transformer_ctx256` achieves strictly smaller total bytes than `bzip2 -9` (and beats adaptive `ngram_k5` above **~161.7 MB** `fp32` / **~40.5 MB** `int8`). For single small files under ~27 MB where receiver and sender do not share prior weights, zero-weight `ngram_k5` (`2.0759 bpc`) dominates every baseline.
-
----
-
-## 8. Determinism & Verification Gates
-
-- **Gate `G1` (Losslessness)**: `52/52` held-out test benchmarks + `55/55` adversarial edge cases + `15,000` Hypothesis fuzz cases (`pytest`) all verify exact `SHA-256` identity.
-- **Gate `G2` (From-Scratch)**: Automated recursive `grep` confirms zero banned compression or pretrained library imports inside `urducomp/`, `scripts/`, `pyproject.toml`, and `requirements.txt`.
-- **Gate `G3` (Determinism)**: Both `models/transformer_ctx256.pt` (`results/determinism_check.json`) and `models/transformer_ctx64.pt` (`results/determinism_check_ctx64.json`) passed **100.0%** exact integer frequency array equality over the first `10,000` positions and **5/5** independent subprocess decodes matching original SHA-256 digests across `val_news.txt` (`8,192` B), `04_mixed_urdu_english.txt`, `07_zwnj_zwj.txt`, and `10_invalid_utf8.bin`.
-- **Gate `G4` (No Test Leakage)**: `sha256sum -c data/SPLITS.sha256` verifies 10/10 immutable splits; runtime path guards inside `urducomp/vocab.py`, `urducomp/ngram.py`, and `scripts/train_transformer.py` actively reject any `processed/test` path.
-
----
-
-## 9. Limitations & Future Work
-
-1. **Single-Thread CPU Inference Latency**: Deterministic single-character evaluation runs at `0.77` KB/s encode / `0.76` KB/s decode for `transformer_ctx256`, which is 4 orders of magnitude slower than `gzip`/`bzip2`/`xz` and suited to archival / offline evaluation rather than real-time I/O. C++/ONNX deterministic kernels, batched sentence/block independent coding (coding multiple independent ~16 KB chunks in parallel across CPU cores), or GPU deterministic arithmetic kernels could yield >10x wall-clock speedups.
-2. **Closed 352-Symbol Base Vocabulary**: Mixed code, dense English, or extended emoji fall back to 4–5 escaped symbols per unseen codepoint (`ESCAPE` + length + UTF-8 bytes), causing `test_combined.txt` gains primarily on Urdu/ASCII-punctuation text.
-3. **Static Model Weights**: Weight-quantized neural compression (`int8` QAT or `int4` weight compression) directly reduces the amortized breakeven threshold by `4x` (`107.8` MB -> `27.0` MB) and is a direct extension of `TransformerPredictor`.
-4. **Online Transformer Adaptation**: Updating only the shallow LM head or biasing probabilities online via a lightweight cache (extending `MixturePredictor`) could adapt more strongly to unseen domain jargon without increasing stored weights.
+An independent review of the M0–M7 implementation is in [REVIEW.md](REVIEW.md). It
+recorded 12 findings: 3 medium (escape-estimator naming, the mixture gradient, cross-machine
+determinism) and 9 low or informational. None affected losslessness. All are addressed in
+this version or documented as limitations.

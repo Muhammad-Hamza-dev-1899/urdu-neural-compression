@@ -2,7 +2,7 @@ PYTHON := $(if $(wildcard .venv/bin/python),.venv/bin/python,python3)
 PYTEST := $(if $(wildcard .venv/bin/pytest),.venv/bin/pytest,pytest)
 RUFF := $(if $(wildcard .venv/bin/ruff),.venv/bin/ruff,ruff)
 
-.PHONY: test lint data baselines reproduce demo
+.PHONY: test lint data baselines reproduce demo extensions
 
 test:
 	$(PYTEST) --cov=urducomp --cov-report=term-missing
@@ -35,3 +35,17 @@ reproduce:
 
 demo:
 	$(PYTHON) scripts/demo.py
+
+# M8 extensions: int8 weights, escape ablation, online learning / gated mixture on held-out test,
+# parallel block coding speed, summary tables, figures, and the interactive surprisal page.
+extensions:
+	$(PYTHON) scripts/quantize_model.py
+	$(PYTHON) scripts/ngram_smoothing_ablation.py --workers 4
+	$(PYTHON) scripts/benchmark_extensions.py --adapt-lr 3e-5 --mix-lr 0.005 --workers 8 --skip-done
+	$(PYTHON) scripts/chunked_speed.py
+	$(PYTHON) scripts/summarize_extensions.py
+	$(PYTHON) scripts/plot_extensions.py
+	$(PYTHON) scripts/surprisal_map.py
+	$(PYTHON) scripts/surprisal_map.py --file data/processed/val/val_wiki.txt --out results/surprisal_sample_wiki.json
+	$(PYTHON) scripts/build_surprisal_page.py
+	$(PYTHON) scripts/verify_report.py

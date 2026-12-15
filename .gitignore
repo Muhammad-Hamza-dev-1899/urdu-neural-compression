@@ -1,6 +1,9 @@
-# Virtual environments & caches
+# Virtual environments
 .venv/
 venv/
+env/
+
+# Python bytecode & packaging
 __pycache__/
 *.py[cod]
 *$py.class
@@ -8,23 +11,53 @@ __pycache__/
 .eggs/
 dist/
 build/
+
+# Test, lint & coverage caches
 .pytest_cache/
 .ruff_cache/
+.mypy_cache/
 .hypothesis/
 .coverage
+.coverage.*
+coverage.xml
 htmlcov/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Scratch directories & clean-clone verification
 .tmp*/
 .verify_clone/
 
-# Large datasets & raw downloads (never commit datasets)
+# Datasets (never commit; regenerate with scripts/download_data.py and
+# scripts/prepare_data.py). data/edge_cases/, data/SOURCES.md and
+# data/SPLITS.sha256 stay tracked.
 data/raw/
 data/processed/
+.tokcache_*.npz
 
-# Logs & temporary compressed files
+# Logs (metrics in results/*.json and *.csv stay tracked)
 *.log
-results/*.log
-*.uc
 
-# Large checkpoints (> 50 MB guard)
+# Compressed outputs & round-trip leftovers in the repository root
+*.uc
+/*_back.*
+
+# Large checkpoints. The small released models in models/ (*.pt, *.ucng)
+# stay tracked; never commit any file over 50 MB.
 *.safetensors
 *.ckpt
+
+# Secrets & machine-local settings
+.env
+.env.*
+!.env.example
+.claude/settings.local.json
+
+# Editors & OS
+.vscode/
+.idea/
+*.swp
+*~
+.DS_Store
+Thumbs.db

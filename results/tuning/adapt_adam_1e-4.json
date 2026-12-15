@@ -1,0 +1,34 @@
+{
+  "name": "adapt_adam_1e-4",
+  "spec": {
+    "model": "adaptive",
+    "checkpoint": "models/transformer_ctx256.pt",
+    "lr": 0.0001,
+    "optimizer": "adam",
+    "scope": "all",
+    "update_every": 1,
+    "grad_clip": 1.0
+  },
+  "max_bytes_per_file": 100000,
+  "ideal_bpc": 1.59468,
+  "chars": 113533,
+  "seconds": 694.3,
+  "files": [
+    {
+      "file": "data/processed/val/val_news.txt",
+      "bytes": 100000,
+      "chars": 56375,
+      "ideal_bpc": 1.44084,
+      "n_updates": 864,
+      "seconds": 394.6
+    },
+    {
+      "file": "data/processed/val/val_wiki.txt",
+      "bytes": 99999,
+      "chars": 57158,
+      "ideal_bpc": 1.74641,
+      "n_updates": 876,
+      "seconds": 299.7
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "cpu_count": 12,
+  "num_chars": 2552241,
+  "rows": [
+    {
+      "file": "test_combined.txt",
+      "chunk_bytes": 65536,
+      "n_chunks": 71,
+      "jobs": 10,
+      "compressed_bytes": 467997,
+      "bpc": 1.4669,
+      "compress_sec": 1051.8,
+      "decompress_sec": 1031.5,
+      "compress_kbps": 4.183,
+      "decompress_kbps": 4.266,
+      "sha256_match": true
+    },
+    {
+      "file": "test_combined.txt",
+      "chunk_bytes": 262144,
+      "n_chunks": 18,
+      "jobs": 10,
+      "compressed_bytes": 467036,
+      "bpc": 1.4639,
+      "compress_sec": 1051.4,
+      "decompress_sec": 1043.9,
+      "compress_kbps": 4.185,
+      "decompress_kbps": 4.215,
+      "sha256_match": true
+    }
+  ]
+}

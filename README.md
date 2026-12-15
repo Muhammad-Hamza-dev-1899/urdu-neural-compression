@@ -41,6 +41,43 @@ Highlights:
 
 ---
 
+## New in v2: Extensions (M8)
+
+| Extension | What it does | Where |
+|-----------|--------------|-------|
+| **Online learning** (dynamic evaluation) | The transformer keeps training on text it has already coded; the decoder replays every weight update bit-exactly | `urducomp/adaptive.py`, `--model adaptive` |
+| **Gated product-of-experts mixture** | Fixes the original mixture's missing normaliser gradient; 36 confidence-gated weight pairs | `urducomp/mixture.py` (`mode="gated"`), `--model mixture_gated` |
+| **Real int8 weights** | 4.03x smaller checkpoints (`7,644,421` B -> `1,896,807` B), loaded transparently | `urducomp/quantize.py`, `models/*_int8.pt` |
+| **Parallel block coding** | Independent chunks coded on several CPU cores | `urducomp/parallel.py`, `--chunk-size N --jobs J` |
+| **Escape-estimator ablation** | Witten-Bell vs PPM-D, chosen on validation | `scripts/ngram_smoothing_ablation.py` |
+| **Interactive surprisal map** | Shows, character by character, where each model spends its bits | [`docs/surprisal.html`](docs/surprisal.html) |
+
+Held-out test results (`results/extensions_summary.json`; 12/12 runs SHA-256 verified):
+
+| Method | Compressed (B) | Test bpc | `wiki_1` bpc |
+|--------|----------------|----------|--------------|
+| `transformer_ctx256` (static, M5) | 467,283 | 1.4647 | 1.4868 |
+| `transformer_ctx256_int8` | 467,578 | 1.4656 | 1.4878 |
+| `adaptive_ctx256` | 466,063 | 1.4609 | 1.4695 |
+| `mixture_gated_ctx256` | 464,854 | 1.4571 | 1.4638 |
+| `mixture_gated_adaptive_ctx256` | 465,572 | 1.4593 | 1.4583 |
+
+The extensions help most on Wikipedia text and are roughly neutral on news. The int8 model costs 0.06% more bits and cuts the size at which the transformer beats `bzip2 -9` from 111.3 MB to 28.7 MB of text.
+
+All extension hyperparameters were chosen on `data/processed/val` only (`results/tuning/`). Run everything with `make extensions`. See [docs/REPORT.md](docs/REPORT.md) (draft v2) and the independent code review in [docs/REVIEW.md](docs/REVIEW.md).
+
+```bash
+# Online learning + int8 weights
+urducomp compress --model adaptive --lr 3e-5 --checkpoint models/transformer_ctx256_int8.pt input.txt out.uc
+# Online learning + gated mixture (best on validation)
+urducomp compress --model mixture_gated --checkpoint models/transformer_ctx256.pt input.txt out.uc
+# Parallel: 256 KB chunks on 8 cores
+urducomp compress --model transformer --checkpoint models/transformer_ctx256.pt --chunk-size 262144 --jobs 8 input.txt out.uc
+urducomp decompress --jobs 8 out.uc recovered.txt
+```
+
+---
+
 ## Quickstart & CLI Usage
 
 ### 1. Environment Setup
@@ -56,7 +93,7 @@ python scripts/check_env.py
 ### 2. Compress and Decompress Files (`urducomp`)
 
 ```bash
-# Adaptive Witten-Bell n-gram (order 5, zero external weights required)
+# Adaptive PPM-D n-gram (order 5, zero external weights required)
 urducomp compress --model ngram --order 5 input.txt out.uc
 urducomp decompress out.uc recovered.txt
 
@@ -128,7 +165,11 @@ urducomp/
   container.py     # Binary .uc header (magic, version, model_id, model_hash, len, SHA-256)
   ngram.py         # Adaptive & optional primed Witten-Bell order-k PPM-style predictor
   transformer.py   # From-scratch RoPE decoder-only transformer + deterministic CPU KV cache
-  mixture.py       # Log-linear mixture of transformer and adaptive n-gram
+  mixture.py       # Scalar (original) and gated product-of-experts mixtures
+  adaptive.py      # Online-learning (dynamic evaluation) transformer predictor
+  quantize.py      # Per-row int8 weight quantisation
+  parallel.py      # Parallel independent-chunk coding
+  factory.py       # Picklable predictor specs shared by CLI, benchmarks and workers
   cli.py           # End-to-end urducomp CLI (compress / decompress)
 scripts/           # Data prep, vocab, priming, training, determinism check, benchmark, plot, demo, report audit
 tests/             # Pytest + Hypothesis fuzzing across coder, n-gram, transformer, mixture, scripts

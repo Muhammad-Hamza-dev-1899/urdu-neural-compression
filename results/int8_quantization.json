@@ -1,0 +1,24 @@
+[
+  {
+    "source": "models/transformer_ctx256.pt",
+    "int8_path": "models/transformer_ctx256_int8.pt",
+    "fp32_bytes": 7644421,
+    "int8_bytes": 1896807,
+    "size_reduction_x": 4.03,
+    "max_abs_weight_error": 0.008660078048706055,
+    "mean_relative_weight_error": 0.0037229626258421275,
+    "n_int8_matrices": 17,
+    "n_fp32_tensors": 18
+  },
+  {
+    "source": "models/transformer_ctx64.pt",
+    "int8_path": "models/transformer_ctx64_int8.pt",
+    "fp32_bytes": 7644379,
+    "int8_bytes": 1896749,
+    "size_reduction_x": 4.03,
+    "max_abs_weight_error": 0.011680155992507935,
+    "mean_relative_weight_error": 0.0040455391475309925,
+    "n_int8_matrices": 17,
+    "n_fp32_tensors": 18
+  }
+]

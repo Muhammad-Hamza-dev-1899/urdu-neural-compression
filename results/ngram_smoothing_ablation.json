@@ -1,0 +1,112 @@
+{
+  "selected_on_val": {
+    "discount": 0.5,
+    "val_bpc": 2.1779
+  },
+  "rows": [
+    {
+      "file": "val_combined.txt",
+      "split": "val",
+      "order": 5,
+      "discount": 0.0,
+      "estimator": "Witten-Bell (PPM-C)",
+      "payload_bytes": 508479,
+      "payload_bpc": 2.2016,
+      "ideal_bpc": 2.2016,
+      "sha256_match": true,
+      "compress_sec": 322.3,
+      "decompress_sec": 316.1
+    },
+    {
+      "file": "val_combined.txt",
+      "split": "val",
+      "order": 5,
+      "discount": 0.25,
+      "estimator": "absolute discount 0.25",
+      "payload_bytes": 516465,
+      "payload_bpc": 2.2362,
+      "ideal_bpc": 2.2362,
+      "sha256_match": true,
+      "compress_sec": 332.3,
+      "decompress_sec": 320.2
+    },
+    {
+      "file": "val_combined.txt",
+      "split": "val",
+      "order": 5,
+      "discount": 0.5,
+      "estimator": "absolute discount 0.5",
+      "payload_bytes": 502996,
+      "payload_bpc": 2.1779,
+      "ideal_bpc": 2.1779,
+      "sha256_match": true,
+      "compress_sec": 331.4,
+      "decompress_sec": 311.2
+    },
+    {
+      "file": "val_combined.txt",
+      "split": "val",
+      "order": 5,
+      "discount": 0.75,
+      "estimator": "absolute discount 0.75",
+      "payload_bytes": 525980,
+      "payload_bpc": 2.2774,
+      "ideal_bpc": 2.2774,
+      "sha256_match": true,
+      "compress_sec": 331.9,
+      "decompress_sec": 313.3
+    },
+    {
+      "file": "test_combined.txt",
+      "split": "test",
+      "order": 5,
+      "discount": 0.0,
+      "estimator": "Witten-Bell (PPM-C)",
+      "payload_bytes": 669690,
+      "payload_bpc": 2.0991,
+      "ideal_bpc": 2.0991,
+      "sha256_match": true,
+      "compress_sec": 262.8,
+      "decompress_sec": 206.6
+    },
+    {
+      "file": "test_combined.txt",
+      "split": "test",
+      "order": 5,
+      "discount": 0.25,
+      "estimator": "absolute discount 0.25",
+      "payload_bytes": 676293,
+      "payload_bpc": 2.1198,
+      "ideal_bpc": 2.1198,
+      "sha256_match": true,
+      "compress_sec": 258.1,
+      "decompress_sec": 207.5
+    },
+    {
+      "file": "test_combined.txt",
+      "split": "test",
+      "order": 5,
+      "discount": 0.5,
+      "estimator": "absolute discount 0.5",
+      "payload_bytes": 662086,
+      "payload_bpc": 2.0753,
+      "ideal_bpc": 2.0753,
+      "sha256_match": true,
+      "compress_sec": 263.7,
+      "decompress_sec": 204.0
+    },
+    {
+      "file": "test_combined.txt",
+      "split": "test",
+      "order": 5,
+      "discount": 0.75,
+      "estimator": "absolute discount 0.75",
+      "payload_bytes": 690765,
+      "payload_bpc": 2.1652,
+      "ideal_bpc": 2.1652,
+      "sha256_match": true,
+      "compress_sec": 254.9,
+      "decompress_sec": 204.4
+    }
+  ]
+}

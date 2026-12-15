@@ -460,7 +460,15 @@ class TransformerPredictor:
             raise ValueError("Checkpoint vocab_sha256 does not match loaded vocabulary.")
 
         model = CharTransformerLM(config)
-        model.load_state_dict(ckpt["model_state_dict"])
+        if ckpt.get("format") is not None:
+            from urducomp.quantize import INT8_FORMAT, dequantize_state_dict
+
+            if ckpt["format"] != INT8_FORMAT:
+                raise ValueError(f"Unsupported checkpoint format {ckpt['format']!r}")
+            state = dequantize_state_dict(ckpt["packed"], tie_source="tok_emb.weight")
+        else:
+            state = ckpt["model_state_dict"]
+        model.load_state_dict(state)
         predictor = cls(model, keep_fraction=keep_fraction)
 
         meta_cfg = {

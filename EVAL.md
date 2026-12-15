@@ -177,3 +177,25 @@ Total Score: 95/100
 | 9 | Report and docs | PASS | 10 | 10 | `README.md` & `docs/REPORT.md` complete; `scripts/verify_report.py` passed (`0` mismatches vs `results/*.json`) |
 
 Total Score: 100/100
+
+## M8 Checkpoint (2026-12-11): Independent review & extensions
+
+Self-assessed against the same rubric (see [docs/REVIEW.md](docs/REVIEW.md) R12 on self-scoring). The M7 inaccuracies found in the review (R1–R5, R11) are corrected in `docs/REPORT.md` v2.
+
+| #  | Criterion | Status | Score | Weight | Evidence |
+|----|-----------|--------|-------|--------|----------|
+| G1 | Losslessness | PASS | 0 | GATE | M7 evidence plus `12/12` held-out extension runs (`results/extensions_test.jsonl`, `sha256_match: true`), `2/2` parallel-chunk round trips on `test_combined.txt` (`results/chunked_speed.json`), cross-process CLI round trips for `adaptive`, `mixture_gated` (int8) and `--chunk-size` in `tests/test_extensions.py` |
+| G2 | From-scratch rule | PASS | 0 | GATE | Banned-import grep over `urducomp/` (incl. `adaptive.py`, `quantize.py`, `parallel.py`, `factory.py`) = `0` matches; int8 weights derived from the project's own checkpoint (`scripts/quantize_model.py`) |
+| G3 | Determinism | PASS | 0 | GATE | Online-learning decoder replays every Adam step bit-exactly (fresh subprocess decodes in `tests/test_extensions.py`; `12/12` held-out runs); M7 determinism evidence unchanged |
+| G4 | No test leakage | PASS | 0 | GATE | `sha256sum -c data/SPLITS.sha256` = 10/10 `OK`; all extension hyper-parameters selected on `data/processed/val` (`results/tuning/`); `scripts/tune_online.py` refuses `processed/test`; the held-out run was executed once after selection, and no re-selection on test |
+| 1 | Coder efficiency | PASS | 10 | 10 | Unchanged coder; M7 evidence (`0.0006%` max overhead) |
+| 2 | n-gram beats classical | PASS | 15 | 15 | `ngram_k6` `2.1249` test-set-total bpc vs `bzip2 -9` `2.3994`, `xz -9e` `2.4836` (`results/extensions_summary.json`); escape estimator now correctly named PPM-D and justified by `results/ngram_smoothing_ablation.json` (PPM-D `2.1779` vs Witten-Bell `2.2016` val bpc) |
+| 3 | Transformer quality | PASS | 20 | 20 | Best held-out model `mixture_gated_ctx256` `1.4571` bpc (`−0.52%` vs static `1.4647`; `−1.55%` on `test_wiki_1`); selected `mixture_gated_adaptive_ctx256` `1.4593` (`−1.92%` on `test_wiki_1`) |
+| 4 | Full evaluation table | PASS | 10 | 10 | `results/extensions_summary.json` (test totals, per-file gains, breakeven incl. int8 `28.7 MB` vs fp32 `111.3 MB`) |
+| 5 | Ablations | PASS | 10 | 10 | Online-learning LR/scope grid and mixing-LR grid (`results/tuning/`), escape-estimator ablation, int8 vs fp32, chunk size 64 KB vs 256 KB; 3 new figures `docs/figures/ext_*.png` |
+| 6 | Tests and code quality | PASS | 10 | 10 | `.venv/bin/pytest --cov=urducomp`: `50 passed`, `97%` coverage; `ruff check .` & `ruff format --check .` clean (`50 files`) |
+| 7 | CLI and demo | PASS | 10 | 10 | New CLI models `adaptive`, `mixture_gated`, flags `--lr`, `--chunk-size`, `--jobs`; interactive `docs/surprisal.html` |
+| 8 | Reproducibility | PASS | 5 | 5 | `make extensions` reruns quantisation, ablation, held-out benchmark (`--skip-done`), speed test, summary, figures, surprisal page and `verify_report.py` |
+| 9 | Report and docs | PASS | 10 | 10 | `docs/REPORT.md` DRAFT v2, `docs/REVIEW.md`, README v2 section; `scripts/verify_report.py` passed (`0` mismatches vs `results/*.json`) |
+
+Total Score: 100/100 (self-assessed)
