@@ -58,6 +58,25 @@
       "breakeven_vs_ngram5_bytes_int8": null
     },
     {
+      "method": "zstd -22",
+      "orig_bytes": 4505928,
+      "num_chars": 2552241,
+      "payload_only_bytes": 764800,
+      "payload_only_bpc": 2.3973,
+      "n_params": 0,
+      "model_bytes_fp32": 0,
+      "model_bytes_fp16": 0,
+      "model_bytes_int8": 0,
+      "total_bytes_fp32": 764800,
+      "total_bpc_fp32": 2.3973,
+      "total_bpc_fp16": 2.3973,
+      "total_bpc_int8": 2.3973,
+      "breakeven_vs_bzip2_bytes_fp32": null,
+      "breakeven_vs_bzip2_bytes_int8": null,
+      "breakeven_vs_ngram5_bytes_fp32": null,
+      "breakeven_vs_ngram5_bytes_int8": null
+    },
+    {
       "method": "ngram_k1",
       "orig_bytes": 4505928,
       "num_chars": 2552241,

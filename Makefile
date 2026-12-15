@@ -2,7 +2,7 @@ PYTHON := $(if $(wildcard .venv/bin/python),.venv/bin/python,python3)
 PYTEST := $(if $(wildcard .venv/bin/pytest),.venv/bin/pytest,pytest)
 RUFF := $(if $(wildcard .venv/bin/ruff),.venv/bin/ruff,ruff)
 
-.PHONY: test lint data baselines reproduce demo extensions
+.PHONY: test lint data baselines reproduce demo extensions attention
 
 test:
 	$(PYTEST) --cov=urducomp --cov-report=term-missing
@@ -35,6 +35,13 @@ reproduce:
 
 demo:
 	$(PYTHON) scripts/demo.py
+
+# Attention analysis on validation text: entropy, distance, word-boundary and diacritic tracking,
+# and the effective rank of each head's query-key product.
+attention:
+	$(PYTHON) scripts/analyze_attention.py
+	$(PYTHON) scripts/plot_attention.py
+	$(PYTHON) scripts/verify_report.py
 
 # M8 extensions: int8 weights, escape ablation, online learning / gated mixture on held-out test,
 # parallel block coding speed, summary tables, figures, and the interactive surprisal page.

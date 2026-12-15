@@ -199,3 +199,15 @@ Self-assessed against the same rubric (see [docs/REVIEW.md](REVIEW.md) R12 on se
 | 9 | Report and docs | PASS | 10 | 10 | `docs/REPORT.md` DRAFT v2, `docs/REVIEW.md`, README v2 section; `scripts/verify_report.py` passed (`0` mismatches vs `results/*.json`) |
 
 Total Score: 100/100 (self-assessed)
+
+## M9 Addendum (2026-12-15): zstd baseline & attention analysis
+
+No codec or model change, so the M8 gates and scores stand. New evidence:
+
+| Item | Evidence |
+|------|----------|
+| G1 Losslessness | `4/4` `zstd -22` held-out runs match SHA-256 (`results/benchmark_test.json`, now 56 rows) |
+| G4 No test leakage | `sha256sum -c data/SPLITS.sha256` = 10/10 `OK`; `scripts/analyze_attention.py` reads validation text only and refuses `processed/test` |
+| 4 Full evaluation table | `zstd -22` = `2.3973 bpc` on `test_combined.txt` vs transformer `1.4624 bpc` |
+| 6 Tests and code quality | `62 passed`, `97%` coverage; `ruff check .` & `ruff format --check .` clean (`53 files`) |
+| 9 Report and docs | `docs/REPORT.md` DRAFT v3 §8.4, `docs/figures/attention_heads.png`, `docs/figures/attention_qk_spectrum.png`; `scripts/verify_report.py` passed |

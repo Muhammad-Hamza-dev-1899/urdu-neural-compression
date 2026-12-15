@@ -18,7 +18,7 @@ Run final held-out evaluations after training and tuning are frozen, generate pl
    - Confirm `gate-audit` checks pass before benchmarking held-out files.
 
 2. **Run Held-Out Test Benchmarks & Ablations**:
-   - Run classical baselines (`gzip -9`, `bzip2 -9`, `xz -9e`), adaptive n-gram (`k = 1..6`, plus optional primed variant reported separately), and transformer (`ctx = 64` and `ctx = 256`, plus optional mixture reported separately) on `data/processed/test` and `data/edge_cases/`.
+   - Run classical baselines (`gzip -9`, `bzip2 -9`, `xz -9e`, `zstd -22`), adaptive n-gram (`k = 1..6`, plus optional primed variant reported separately), and transformer (`ctx = 64` and `ctx = 256`, plus optional mixture reported separately) on `data/processed/test` and `data/edge_cases/`.
    - Measure and record for every method:
      - Original bytes, compressed bytes, compression ratio, bits per character (`bpc = 8 * compressed_bytes / num_chars`)
      - Compression speed (`KB/s`), decompression speed (`KB/s`), peak RAM

@@ -10,11 +10,13 @@ so compressed size equals model cross-entropy.
 |---|---|---|
 | **Transformer + arithmetic coder (this repo)** | **1.46** | **~38% smaller** |
 | xz -9e | 2.36 | — |
-| bzip2 | 2.38 | — |
-| gzip | 3.42 | — |
+| bzip2 -9 | 2.38 | — |
+| zstd -22 | 2.40 | — |
+| gzip -9 | 3.42 | — |
 
 - Model: 1.84M parameters, 4 layers, 256-char context, trained on 102M characters (Urdu news + Wikipedia)
 - Every test file decompresses bit-exactly (SHA-256 verified), including mixed Urdu–English and ZWNJ/ZWJ edge cases
+- Attention analysis of all 16 heads: five track word boundaries beyond what distance explains ([details](docs/REPORT.md#84-what-the-attention-heads-do))
 - INT8 quantization: 4× smaller model at +0.001 bits/char
 
 ## Limitations
@@ -36,7 +38,7 @@ UrduComp is a byte-exact (`SHA-256` verified) lossless text compressor for Urdu 
 ## Core Design & Hard Guarantees
 
 - **Strictly From Scratch (`G2`)**: Zero pretrained models, zero transfer learning, and zero pretrained tokenizers. Both the `352`-symbol vocabulary and all learned n-gram/transformer parameters are built from `data/processed/train/train_combined.txt`. No compression or entropy-coding libraries (`zlib`, `gzip`, `bz2`, `lzma`, `constriction`, etc.) are imported inside `urducomp/`.
-- **Byte-Exact Losslessness (`G1`)**: Unseen UTF-8 characters and arbitrary malformed binary sequences round-trip identically via `ESCAPE` + length + raw bytes (`surrogateescape`). Verified across all held-out `test` files (`52/52`), all `11` edge-case files (`55/55`), and `15,000` Hypothesis fuzz cases.
+- **Byte-Exact Losslessness (`G1`)**: Unseen UTF-8 characters and arbitrary malformed binary sequences round-trip identically via `ESCAPE` + length + raw bytes (`surrogateescape`). Verified across all held-out `test` files (`56/56`), all `11` edge-case files (`55/55`), and `15,000` Hypothesis fuzz cases.
 - **Deterministic CPU Decoding (`G3`)**: Inference runs on CPU in `float32` (`eval()` mode, `torch.set_num_threads(1)`, `torch.use_deterministic_algorithms(True)`) with one shared deterministic probability quantization helper (`freq >= 1`, cumulative total `<= 65536`). Container headers embed a 32-byte `SHA-256` model hash and refuse mismatched models on decode.
 - **No Test Leakage (`G4`)**: Vocabulary construction, adaptive n-gram priming, and transformer training/validation never touch `data/processed/test` (`data/SPLITS.sha256` frozen and verified).
 
@@ -51,6 +53,7 @@ All compressed sizes below include full `.uc` container headers unless noted oth
 | `gzip -9` | 1,090,978 | 4.13 | 3.4197 | 4144.07 | 193009.06 | 45.0 | 0 |
 | `bzip2 -9` | 760,027 | 5.93 | 2.3823 | 8405.14 | 10200.23 | 45.08 | 0 |
 | `xz -9e` | 752,040 | 5.99 | 2.3573 | 1182.66 | 93893.14 | 87.3 | 0 |
+| `zstd -22` | 764,800 | 5.89 | 2.3973 | 1801.93 | 435371.6 | 137.84 | 0 |
 | `ngram_k1` (adaptive) | 1,189,553 | 3.79 | 3.7287 | 23.48 | 23.47 | 53.93 | 0 |
 | `ngram_k2` (adaptive) | 987,159 | 4.56 | 3.0943 | 21.43 | 22.28 | 61.9 | 0 |
 | `ngram_k3` (adaptive) | 803,107 | 5.61 | 2.5173 | 21.15 | 22.38 | 87.71 | 0 |
@@ -63,8 +66,8 @@ All compressed sizes below include full `.uc` container headers unless noted oth
 | `mixture_ctx256` (optional) | 466,701 | 9.65 | 1.4629 | 0.63 | 0.76 | 1031.65 | 7,365,722 |
 
 Highlights:
-- Pure adaptive `ngram_k5` (`2.0759 bpc`) and `ngram_k6` (`2.0443 bpc`) beat both `bzip2 -9` (`2.3823 bpc`) and `xz -9e` (`2.3573 bpc`) without external weights.
-- `transformer_ctx256` (`1,840,512` parameters) achieves **`1.4624 bpc`** (**9.66x** ratio), reducing bit rate by **28.5%** relative to best adaptive `ngram_k6` (`2.0443 bpc`) and **38.0%** relative to `xz -9e`.
+- Pure adaptive `ngram_k5` (`2.0759 bpc`) and `ngram_k6` (`2.0443 bpc`) beat `bzip2 -9` (`2.3823 bpc`), `xz -9e` (`2.3573 bpc`) and `zstd -22` (`2.3973 bpc`) without external weights.
+- `transformer_ctx256` (`1,840,512` parameters) achieves **`1.4624 bpc`** (**9.66x** ratio), reducing bit rate by **28.5%** relative to best adaptive `ngram_k6` (`2.0443 bpc`) and **38.0%** relative to `xz -9e` (**39.0%** relative to `zstd -22`).
 
 ---
 
@@ -105,7 +108,23 @@ urducomp decompress --jobs 8 out.uc recovered.txt
 
 ---
 
+## Attention Analysis
+
+`make attention` measures every head of `transformer_ctx256` on the validation split: attention entropy, mean attention distance, tracking of word boundaries and diacritics, and the effective rank of `W_Q·W_Kᵀ` from its SVD. Tracking is measured against a head with the same distance profile that ignores content.
+
+![Per-head attention statistics](docs/figures/attention_heads.png)
+
+- Most heads look 3.5 to 14 characters back. One (layer 2, head 0) averages 69.55.
+- Five of 16 heads track word boundaries. Eight favour diacritics, on limited evidence (2,223 marks, all in Wikipedia text).
+- Query-key effective rank is 24.04 to 26.85 (of 48) in layer 0 and 38.01 to 44.33 in layers 1 to 3; random matrices give 44.75.
+
+Full table, method and limits: [docs/REPORT.md §8.4](docs/REPORT.md#84-what-the-attention-heads-do).
+
+---
+
 ## Quickstart & CLI Usage
+
+The benchmarks and demo also need the `gzip`, `bzip2`, `xz` and `zstd` command-line tools. The compressor itself does not.
 
 ### 1. Environment Setup
 
@@ -159,7 +178,7 @@ Sources documented in [data/SOURCES.md](data/SOURCES.md): Urdu News Dataset 1M (
 
 ```bash
 make data         # Downloads raw data, builds train/val/test splits + edge cases, checks SPLITS.sha256
-make baselines    # Runs gzip -9, bzip2 -9, xz -9e on val and test splits
+make baselines    # Runs gzip -9, bzip2 -9, xz -9e, zstd -22 on val and test splits
 ```
 
 ### Train Models From Scratch (Optional — Pre-Trained From-Scratch Checkpoints Included in `models/`)
@@ -176,7 +195,7 @@ python -u scripts/train_transformer.py --ctx 64  --out-ckpt models/transformer_c
 ### Verify Tests, Lint, Determinism & Full Evaluation Tables
 
 ```bash
-make test         # pytest --cov=urducomp --cov-report=term-missing (96% coverage, 15,000 Hypothesis fuzz cases)
+make test         # pytest --cov=urducomp --cov-report=term-missing (97% coverage, 15,000 Hypothesis fuzz cases)
 make lint         # ruff check . && ruff format --check .
 make reproduce    # Re-runs SPLITS verification, baselines, full held-out benchmark, determinism check, plots, and verify_report.py
 ```
@@ -190,7 +209,7 @@ urducomp/
   coder.py         # 32-bit integer arithmetic coder + shared deterministic quantize_probs
   vocab.py         # Training-only vocabulary + lossless UTF-8 / invalid-byte ESCAPE coding
   container.py     # Binary .uc header (magic, version, model_id, model_hash, len, SHA-256)
-  ngram.py         # Adaptive & optional primed Witten-Bell order-k PPM-style predictor
+  ngram.py         # Adaptive & optional primed order-k PPM-D predictor
   transformer.py   # From-scratch RoPE decoder-only transformer + deterministic CPU KV cache
   mixture.py       # Scalar (original) and gated product-of-experts mixtures
   adaptive.py      # Online-learning (dynamic evaluation) transformer predictor

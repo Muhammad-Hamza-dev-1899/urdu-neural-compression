@@ -46,12 +46,19 @@ def run_demo(
         in_path = tmp / "input.txt"
         in_path.write_bytes(raw)
 
-        for tool, flag in (("gzip", "-9"), ("bzip2", "-9"), ("xz", "-9e")):
+        for tool, flags, label in (
+            ("gzip", ["-9"], "gzip -9"),
+            ("bzip2", ["-9"], "bzip2 -9"),
+            ("xz", ["-9e"], "xz -9e"),
+            ("zstd", ["--ultra", "-22", "-T1", "-q"], "zstd -22"),
+        ):
             exe = shutil.which(tool)
             if not exe:
                 continue
             t0 = time.perf_counter()
-            comp = subprocess.run([exe, flag, "-c", str(in_path)], capture_output=True, check=True)
+            comp = subprocess.run(
+                [exe, *flags, "-c", str(in_path)], capture_output=True, check=True
+            )
             comp_file = tmp / f"out.{tool}"
             comp_file.write_bytes(comp.stdout)
             dec = subprocess.run([exe, "-dc", str(comp_file)], capture_output=True, check=True)
@@ -60,7 +67,7 @@ def run_demo(
             c_bytes = len(comp.stdout)
             rows.append(
                 {
-                    "method": f"{tool} {flag}",
+                    "method": label,
                     "orig_bytes": len(raw),
                     "comp_bytes": c_bytes,
                     "ratio": len(raw) / max(c_bytes, 1),

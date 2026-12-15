@@ -79,7 +79,7 @@ def main() -> int:
     for m, t in totals.items():
         gains[m] = {
             f"reduction_vs_{b}_pct": _rel(t["bpc"], totals[b]["bpc"])
-            for b in ("transformer_ctx256", "ngram_k6", "xz -9e", "bzip2 -9")
+            for b in ("transformer_ctx256", "ngram_k6", "xz -9e", "zstd -22", "bzip2 -9")
             if b in totals and b != m
         }
         if ref and m != "transformer_ctx256":

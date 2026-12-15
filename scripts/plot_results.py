@@ -23,7 +23,7 @@ def plot_bpc_comparison(bench_path: Path, out_dir: Path) -> None:
     bpcs = [r["bpc"] for r in rows]
     colors = [
         "#6c757d"
-        if m in ("gzip -9", "bzip2 -9", "xz -9e")
+        if m in ("gzip -9", "bzip2 -9", "xz -9e", "zstd -22")
         else ("#2a9d8f" if m.startswith("ngram") else "#e76f51")
         for m in methods
     ]
@@ -54,7 +54,7 @@ def plot_ngram_ablation(ablation_path: Path, bench_path: Path, out_dir: Path) ->
     comb = {r["method"]: r["bpc"] for r in bench["rows"] if r["filename"] == "test_combined.txt"}
 
     fig, ax = plt.subplots(figsize=(7.5, 4.5))
-    ax.plot(orders, bpcs, marker="o", linewidth=2, color="#2a9d8f", label="Adaptive Witten-Bell")
+    ax.plot(orders, bpcs, marker="o", linewidth=2, color="#2a9d8f", label="Adaptive n-gram (PPM-D)")
     if "bzip2 -9" in comb:
         ax.axhline(comb["bzip2 -9"], linestyle="--", color="#264653", label="bzip2 -9")
     if "xz -9e" in comb:
@@ -118,6 +118,8 @@ def plot_speed_vs_bpc(bench_path: Path, out_dir: Path) -> None:
         "ngram_primed_k5": (8, -6),
         "bzip2 -9": (-40, 8),
         "gzip -9": (-36, 8),
+        "zstd -22": (-18, 9),
+        "xz -9e": (-16, -15),
     }
     for r in rows:
         ax.scatter(r["compress_kbps"], r["bpc"], s=70)

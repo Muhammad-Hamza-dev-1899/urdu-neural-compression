@@ -1,4 +1,4 @@
-"""Run classical compression baselines (gzip -9, bzip2 -9, xz -9e) on val and test splits."""
+"""Run classical baselines (gzip -9, bzip2 -9, xz -9e, zstd -22) on val and test splits."""
 
 from __future__ import annotations
 
@@ -24,7 +24,9 @@ def sha256_bytes(raw: bytes) -> str:
     return hashlib.sha256(raw).hexdigest()
 
 
-def run_tool_benchmark(tool: str, compress_args: list[str], src_path: Path) -> dict[str, Any]:
+def run_tool_benchmark(
+    tool: str, compress_args: list[str], src_path: Path, label: str | None = None
+) -> dict[str, Any]:
     """Compress and decompress src_path with a CLI compressor and measure metrics."""
     exe = shutil.which(tool)
     if exe is None:
@@ -69,7 +71,7 @@ def run_tool_benchmark(tool: str, compress_args: list[str], src_path: Path) -> d
     return {
         "file": str(src_path),
         "filename": src_path.name,
-        "method": f"{tool} {' '.join(compress_args)}".strip(),
+        "method": label or f"{tool} {' '.join(compress_args)}".strip(),
         "orig_bytes": orig_bytes,
         "num_chars": num_chars,
         "compressed_bytes": comp_bytes,
@@ -91,17 +93,19 @@ def collect_split_files(split_dir: Path) -> list[Path]:
 
 
 def main() -> int:
-    """Run gzip -9, bzip2 -9, xz -9e on val and test splits and save JSON."""
+    """Run gzip -9, bzip2 -9, xz -9e, zstd -22 on val and test splits and save JSON."""
     parser = argparse.ArgumentParser(description="Run classical baseline compressors.")
     parser.add_argument("--val-dir", type=Path, default=Path("data/processed/val"))
     parser.add_argument("--test-dir", type=Path, default=Path("data/processed/test"))
     parser.add_argument("--out", type=Path, default=Path("results/baselines.json"))
     args = parser.parse_args()
 
-    tools: list[tuple[str, list[str]]] = [
-        ("gzip", ["-9"]),
-        ("bzip2", ["-9"]),
-        ("xz", ["-9e"]),
+    # zstd levels above 19 need --ultra; -T1 keeps the output independent of the core count.
+    tools: list[tuple[str, list[str], str]] = [
+        ("gzip", ["-9"], "gzip -9"),
+        ("bzip2", ["-9"], "bzip2 -9"),
+        ("xz", ["-9e"], "xz -9e"),
+        ("zstd", ["--ultra", "-22", "-T1", "-q"], "zstd -22"),
     ]
 
     results: dict[str, Any] = {
@@ -114,8 +118,8 @@ def main() -> int:
         if not files:
             raise FileNotFoundError(f"No .txt files found in {split_dir}")
         for path in files:
-            for tool, flags in tools:
-                row = run_tool_benchmark(tool, flags, path)
+            for tool, flags, label in tools:
+                row = run_tool_benchmark(tool, flags, path, label)
                 results["splits"][split_name].append(row)
                 print(
                     f"[{split_name}] {row['filename']:22s} | {row['method']:10s} | "

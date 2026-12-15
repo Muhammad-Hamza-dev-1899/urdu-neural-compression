@@ -1,7 +1,7 @@
 # Project Progress — UrduComp
 
 ## Active Milestone
-**M8: Independent review & extensions** (completed — gates 4/4, self-assessed 100/100; report is DRAFT v2).
+**M9: zstd baseline & attention analysis** (completed — gates 4/4; report is DRAFT v3).
 
 ---
 
@@ -87,3 +87,11 @@
 - **Held-out test** (`results/extensions_test.jsonl`, 12/12 SHA-256 OK; `results/extensions_summary.json`): gated mixture `1.4571` bpc (−0.52% vs static `1.4647`), online + gated `1.4593` (−0.37% overall, −1.92% on `test_wiki_1`, +0.21–0.35% on news), online alone `1.4609`, int8 `1.4656` (+0.06%). Validation gains (3.93%) only partly transferred, and this is reported honestly; no re-selection on test.
 - **Cost:** int8 cuts the breakeven vs `bzip2 -9` from 111.3 MB to 28.7 MB of text. Parallel coding (`results/chunked_speed.json`, 10 workers): 7.01× faster compression at 256 KB chunks with no bpc loss (1.4639).
 - **Checks:** `pytest --cov=urducomp` 50 passed, 97%; `ruff` clean; `sha256sum -c data/SPLITS.sha256` 10/10; banned-import grep 0; `verify_report.py` passed.
+
+## M9: zstd Baseline & Attention Analysis (2026-12-15)
+- **Done:**
+  - Added `zstd -22` (`zstd --ultra -22 -T1`, v1.5.7) to `scripts/baselines.py`, `scripts/benchmark.py`, `scripts/demo.py` and the figures. New `benchmark.py --only-methods` merges rows without rerunning the others; the 52 earlier rows are unchanged. Result on `test_combined.txt`: `2.3973` bpc (`764,800` B), 4/4 files SHA-256 OK; the transformer (`1.4624`) needs 39.0% fewer bits.
+  - Added `scripts/analyze_attention.py`, `scripts/plot_attention.py` and `make attention`: entropy, mean distance, word-boundary and diacritic lift against a distance-matched null, and effective rank of `W_Q W_K^T` for all 16 heads, on the full validation split (`results/attention_analysis.json`, 1,847,232 queries).
+  - Findings: 5/16 heads track word boundaries; 8/16 meet the rule for diacritics on limited evidence (2,223 marks, none in news); effective rank 24.04–26.85 in layer 0 vs 38.01–44.33 in layers 1–3 (random reference 44.75, maximum 48).
+- **Checks:** `pytest --cov=urducomp` 62 passed, 97%; `ruff` clean; `sha256sum -c data/SPLITS.sha256` 10/10; banned-import grep 0; `verify_report.py` passed. No change to `urducomp/` or to any model.
+- **Not done:** head ablation (how much each head matters for bpc); a rare-character control for the diacritic result.

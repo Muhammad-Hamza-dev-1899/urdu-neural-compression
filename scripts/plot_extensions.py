@@ -18,6 +18,7 @@ LABELS = {
     "gzip -9": "gzip -9",
     "bzip2 -9": "bzip2 -9",
     "xz -9e": "xz -9e",
+    "zstd -22": "zstd -22",
     "ngram_k6": "Adaptive n-gram (k=6)",
     "ngram_primed_k5": "Primed n-gram (k=5)",
     "transformer_ctx64": "Transformer ctx 64",
@@ -42,7 +43,7 @@ def _style(ax: plt.Axes) -> None:
 
 
 def _color(m: str) -> str:
-    if m in ("gzip -9", "bzip2 -9", "xz -9e"):
+    if m in ("gzip -9", "bzip2 -9", "xz -9e", "zstd -22"):
         return GRAY
     if m.startswith("ngram"):
         return AQUA

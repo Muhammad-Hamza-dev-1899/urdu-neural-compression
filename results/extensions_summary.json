@@ -45,6 +45,21 @@
       },
       "all_sha256_match": true
     },
+    "zstd -22": {
+      "compressed_bytes": 805445,
+      "num_chars": 2552239,
+      "orig_bytes": 4505926,
+      "bpc": 2.5247,
+      "ratio": 5.5943,
+      "compress_kbps": 2085.459,
+      "decompress_kbps": 275019.897,
+      "per_file_bpc": {
+        "test_news_1.txt": 2.5634,
+        "test_news_2.txt": 2.4652,
+        "test_wiki_1.txt": 2.5796
+      },
+      "all_sha256_match": true
+    },
     "ngram_k1": {
       "compressed_bytes": 1180990,
       "num_chars": 2552239,
@@ -261,6 +276,7 @@
       "reduction_vs_transformer_ctx256_pct": -133.84,
       "reduction_vs_ngram_k6_pct": -61.18,
       "reduction_vs_xz -9e_pct": -37.9,
+      "reduction_vs_zstd -22_pct": -35.66,
       "reduction_vs_bzip2 -9_pct": -42.74,
       "per_file_reduction_vs_transformer_ctx256_pct": {
         "test_news_1.txt": -133.61,
@@ -272,6 +288,7 @@
       "reduction_vs_transformer_ctx256_pct": -63.82,
       "reduction_vs_ngram_k6_pct": -12.92,
       "reduction_vs_xz -9e_pct": 3.39,
+      "reduction_vs_zstd -22_pct": 4.96,
       "per_file_reduction_vs_transformer_ctx256_pct": {
         "test_news_1.txt": -66.05,
         "test_news_2.txt": -65.03,
@@ -281,6 +298,7 @@
     "xz -9e": {
       "reduction_vs_transformer_ctx256_pct": -69.56,
       "reduction_vs_ngram_k6_pct": -16.88,
+      "reduction_vs_zstd -22_pct": 1.63,
       "reduction_vs_bzip2 -9_pct": -3.51,
       "per_file_reduction_vs_transformer_ctx256_pct": {
         "test_news_1.txt": -73.3,
@@ -288,10 +306,22 @@
         "test_wiki_1.txt": -68.11
       }
     },
+    "zstd -22": {
+      "reduction_vs_transformer_ctx256_pct": -72.37,
+      "reduction_vs_ngram_k6_pct": -18.82,
+      "reduction_vs_xz -9e_pct": -1.65,
+      "reduction_vs_bzip2 -9_pct": -5.22,
+      "per_file_reduction_vs_transformer_ctx256_pct": {
+        "test_news_1.txt": -75.43,
+        "test_news_2.txt": -69.7,
+        "test_wiki_1.txt": -73.5
+      }
+    },
     "ngram_k1": {
       "reduction_vs_transformer_ctx256_pct": -152.73,
       "reduction_vs_ngram_k6_pct": -74.21,
       "reduction_vs_xz -9e_pct": -49.05,
+      "reduction_vs_zstd -22_pct": -46.62,
       "reduction_vs_bzip2 -9_pct": -54.28,
       "per_file_reduction_vs_transformer_ctx256_pct": {
         "test_news_1.txt": -150.32,
@@ -303,6 +333,7 @@
       "reduction_vs_transformer_ctx256_pct": -108.74,
       "reduction_vs_ngram_k6_pct": -43.88,
       "reduction_vs_xz -9e_pct": -23.1,
+      "reduction_vs_zstd -22_pct": -21.1,
       "reduction_vs_bzip2 -9_pct": -27.42,
       "per_file_reduction_vs_transformer_ctx256_pct": {
         "test_news_1.txt": -108.4,
@@ -314,6 +345,7 @@
       "reduction_vs_transformer_ctx256_pct": -70.57,
       "reduction_vs_ngram_k6_pct": -17.57,
       "reduction_vs_xz -9e_pct": -0.59,
+      "reduction_vs_zstd -22_pct": 1.05,
       "reduction_vs_bzip2 -9_pct": -4.12,
       "per_file_reduction_vs_transformer_ctx256_pct": {
         "test_news_1.txt": -71.74,
@@ -325,6 +357,7 @@
       "reduction_vs_transformer_ctx256_pct": -52.12,
       "reduction_vs_ngram_k6_pct": -4.86,
       "reduction_vs_xz -9e_pct": 10.29,
+      "reduction_vs_zstd -22_pct": 11.75,
       "reduction_vs_bzip2 -9_pct": 7.14,
       "per_file_reduction_vs_transformer_ctx256_pct": {
         "test_news_1.txt": -54.38,
@@ -336,6 +369,7 @@
       "reduction_vs_transformer_ctx256_pct": -45.71,
       "reduction_vs_ngram_k6_pct": -0.44,
       "reduction_vs_xz -9e_pct": 14.07,
+      "reduction_vs_zstd -22_pct": 15.47,
       "reduction_vs_bzip2 -9_pct": 11.05,
       "per_file_reduction_vs_transformer_ctx256_pct": {
         "test_news_1.txt": -48.48,
@@ -346,6 +380,7 @@
     "ngram_k6": {
       "reduction_vs_transformer_ctx256_pct": -45.07,
       "reduction_vs_xz -9e_pct": 14.44,
+      "reduction_vs_zstd -22_pct": 15.84,
       "reduction_vs_bzip2 -9_pct": 11.44,
       "per_file_reduction_vs_transformer_ctx256_pct": {
         "test_news_1.txt": -48.44,
@@ -357,6 +392,7 @@
       "reduction_vs_transformer_ctx256_pct": -29.29,
       "reduction_vs_ngram_k6_pct": 10.88,
       "reduction_vs_xz -9e_pct": 23.75,
+      "reduction_vs_zstd -22_pct": 24.99,
       "reduction_vs_bzip2 -9_pct": 21.08,
       "per_file_reduction_vs_transformer_ctx256_pct": {
         "test_news_1.txt": -28.5,
@@ -368,6 +404,7 @@
       "reduction_vs_transformer_ctx256_pct": -9.24,
       "reduction_vs_ngram_k6_pct": 24.7,
       "reduction_vs_xz -9e_pct": 35.57,
+      "reduction_vs_zstd -22_pct": 36.62,
       "reduction_vs_bzip2 -9_pct": 33.31,
       "per_file_reduction_vs_transformer_ctx256_pct": {
         "test_news_1.txt": -9.44,
@@ -378,12 +415,14 @@
     "transformer_ctx256": {
       "reduction_vs_ngram_k6_pct": 31.07,
       "reduction_vs_xz -9e_pct": 41.03,
+      "reduction_vs_zstd -22_pct": 41.99,
       "reduction_vs_bzip2 -9_pct": 38.96
     },
     "mixture_ctx256": {
       "reduction_vs_transformer_ctx256_pct": 0.0,
       "reduction_vs_ngram_k6_pct": 31.07,
       "reduction_vs_xz -9e_pct": 41.03,
+      "reduction_vs_zstd -22_pct": 41.99,
       "reduction_vs_bzip2 -9_pct": 38.96,
       "per_file_reduction_vs_transformer_ctx256_pct": {
         "test_news_1.txt": -0.08,
@@ -395,6 +434,7 @@
       "reduction_vs_transformer_ctx256_pct": -0.06,
       "reduction_vs_ngram_k6_pct": 31.03,
       "reduction_vs_xz -9e_pct": 40.99,
+      "reduction_vs_zstd -22_pct": 41.95,
       "reduction_vs_bzip2 -9_pct": 38.92,
       "per_file_reduction_vs_transformer_ctx256_pct": {
         "test_wiki_1.txt": -0.07,
@@ -406,6 +446,7 @@
       "reduction_vs_transformer_ctx256_pct": 0.52,
       "reduction_vs_ngram_k6_pct": 31.43,
       "reduction_vs_xz -9e_pct": 41.33,
+      "reduction_vs_zstd -22_pct": 42.29,
       "reduction_vs_bzip2 -9_pct": 39.27,
       "per_file_reduction_vs_transformer_ctx256_pct": {
         "test_wiki_1.txt": 1.55,
@@ -417,6 +458,7 @@
       "reduction_vs_transformer_ctx256_pct": 0.26,
       "reduction_vs_ngram_k6_pct": 31.25,
       "reduction_vs_xz -9e_pct": 41.18,
+      "reduction_vs_zstd -22_pct": 42.14,
       "reduction_vs_bzip2 -9_pct": 39.11,
       "per_file_reduction_vs_transformer_ctx256_pct": {
         "test_wiki_1.txt": 1.16,
@@ -428,6 +470,7 @@
       "reduction_vs_transformer_ctx256_pct": 0.37,
       "reduction_vs_ngram_k6_pct": 31.32,
       "reduction_vs_xz -9e_pct": 41.24,
+      "reduction_vs_zstd -22_pct": 42.2,
       "reduction_vs_bzip2 -9_pct": 39.18,
       "per_file_reduction_vs_transformer_ctx256_pct": {
         "test_wiki_1.txt": 1.92,

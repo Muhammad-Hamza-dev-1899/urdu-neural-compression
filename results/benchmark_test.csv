@@ -2,6 +2,7 @@ file,filename,method,orig_bytes,num_chars,compressed_bytes,payload_bytes,ratio,b
 data/processed/test/test_combined.txt,test_combined.txt,gzip -9,4505928,2552241,1090978,1090978,4.1302,3.4197,3.4197,,,1.062,0.023,4144.07,193009.06,45.0,True
 data/processed/test/test_combined.txt,test_combined.txt,bzip2 -9,4505928,2552241,760027,760027,5.9286,2.3823,2.3823,,,0.524,0.431,8405.14,10200.23,45.08,True
 data/processed/test/test_combined.txt,test_combined.txt,xz -9e,4505928,2552241,752040,752040,5.9916,2.3573,2.3573,,,3.721,0.047,1182.66,93893.14,87.3,True
+data/processed/test/test_combined.txt,test_combined.txt,zstd -22,4505928,2552241,764800,764800,5.8916,2.3973,2.3973,,,2.442,0.01,1801.93,435371.6,137.84,True
 data/processed/test/test_combined.txt,test_combined.txt,ngram_k1,4505928,2552241,1189553,1189378,3.7879,3.7287,3.7281,3.7281,0.0001,187.422,187.507,23.48,23.47,53.93,True
 data/processed/test/test_combined.txt,test_combined.txt,ngram_k2,4505928,2552241,987159,986984,4.5645,3.0943,3.0937,3.0937,0.0001,205.289,197.521,21.43,22.28,61.9,True
 data/processed/test/test_combined.txt,test_combined.txt,ngram_k3,4505928,2552241,803107,802932,5.6106,2.5173,2.5168,2.5168,0.0001,208.092,196.605,21.15,22.38,87.71,True
@@ -15,6 +16,7 @@ data/processed/test/test_combined.txt,test_combined.txt,mixture_ctx256,4505928,2
 data/processed/test/test_news_1.txt,test_news_1.txt,gzip -9,1250165,703332,300100,300100,4.1658,3.4135,3.4135,,,0.27,0.007,4514.26,186616.8,38.39,True
 data/processed/test/test_news_1.txt,test_news_1.txt,bzip2 -9,1250165,703332,213312,213312,5.8607,2.4263,2.4263,,,0.119,0.093,10222.33,13135.55,38.45,True
 data/processed/test/test_news_1.txt,test_news_1.txt,xz -9e,1250165,703332,222632,222632,5.6154,2.5323,2.5323,,,0.81,0.016,1506.49,74916.76,38.34,True
+data/processed/test/test_news_1.txt,test_news_1.txt,zstd -22,1250165,703332,225368,225368,5.5472,2.5634,2.5634,,,0.519,0.004,2351.23,291068.39,37.89,True
 data/processed/test/test_news_1.txt,test_news_1.txt,ngram_k1,1250165,703332,321574,321399,3.8876,3.6577,3.6557,3.6557,0.0,40.719,37.635,29.98,32.44,40.95,True
 data/processed/test/test_news_1.txt,test_news_1.txt,ngram_k2,1250165,703332,267719,267544,4.6697,3.0452,3.0432,3.0432,0.0002,42.56,40.225,28.69,30.35,43.01,True
 data/processed/test/test_news_1.txt,test_news_1.txt,ngram_k3,1250165,703332,220627,220452,5.6664,2.5095,2.5075,2.5075,0.0004,44.606,41.596,27.37,29.35,54.64,True
@@ -28,6 +30,7 @@ data/processed/test/test_news_1.txt,test_news_1.txt,mixture_ctx256,1250165,70333
 data/processed/test/test_news_2.txt,test_news_2.txt,gzip -9,2000863,1126010,479291,479291,4.1746,3.4052,3.4052,,,0.804,0.013,2431.14,144804.15,40.05,True
 data/processed/test/test_news_2.txt,test_news_2.txt,bzip2 -9,2000863,1126010,337434,337434,5.9296,2.3974,2.3974,,,0.184,0.122,10606.8,15979.08,40.07,True
 data/processed/test/test_news_2.txt,test_news_2.txt,xz -9e,2000863,1126010,343864,343864,5.8188,2.4431,2.4431,,,1.345,0.021,1452.27,94550.88,39.94,True
+data/processed/test/test_news_2.txt,test_news_2.txt,zstd -22,2000863,1126010,346975,346975,5.7666,2.4652,2.4652,,,1.018,0.007,1918.57,284213.99,38.78,True
 data/processed/test/test_news_2.txt,test_news_2.txt,ngram_k1,2000863,1126010,514090,513915,3.892,3.6525,3.6512,3.6512,0.0002,100.977,126.273,19.35,15.47,43.65,True
 data/processed/test/test_news_2.txt,test_news_2.txt,ngram_k2,2000863,1126010,425678,425503,4.7004,3.0243,3.0231,3.0231,0.0001,94.018,131.876,20.78,14.82,45.52,True
 data/processed/test/test_news_2.txt,test_news_2.txt,ngram_k3,2000863,1126010,346977,346802,5.7666,2.4652,2.4639,2.4639,0.0001,71.744,68.457,27.24,28.54,59.01,True
@@ -41,6 +44,7 @@ data/processed/test/test_news_2.txt,test_news_2.txt,mixture_ctx256,2000863,11260
 data/processed/test/test_wiki_1.txt,test_wiki_1.txt,gzip -9,1254898,722897,313275,313275,4.0057,3.4669,3.4669,,,0.427,0.01,2867.94,126438.94,38.59,True
 data/processed/test/test_wiki_1.txt,test_wiki_1.txt,bzip2 -9,1254898,722897,214746,214746,5.8436,2.3765,2.3765,,,0.147,0.092,8338.87,13300.63,38.37,True
 data/processed/test/test_wiki_1.txt,test_wiki_1.txt,xz -9e,1254898,722897,225860,225860,5.5561,2.4995,2.4995,,,0.782,0.018,1566.83,68289.9,52.86,True
+data/processed/test/test_wiki_1.txt,test_wiki_1.txt,zstd -22,1254898,722897,233102,233102,5.3835,2.5796,2.5796,,,0.573,0.005,2140.4,244939.92,38.07,True
 data/processed/test/test_wiki_1.txt,test_wiki_1.txt,ngram_k1,1254898,722897,345326,345151,3.634,3.8216,3.8196,3.8196,0.0003,74.948,72.801,16.35,16.83,42.84,True
 data/processed/test/test_wiki_1.txt,test_wiki_1.txt,ngram_k2,1254898,722897,281994,281819,4.4501,3.1207,3.1188,3.1188,0.0002,108.984,107.309,11.24,11.42,45.86,True
 data/processed/test/test_wiki_1.txt,test_wiki_1.txt,ngram_k3,1254898,722897,229417,229242,5.4699,2.5389,2.5369,2.5369,0.0001,83.376,76.999,14.7,15.92,68.84,True

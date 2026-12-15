@@ -2,7 +2,7 @@
 
 **CS-272 Artificial Intelligence, Fall 2026**
 **Author:** Muhammad Hamza (CS-15-B, CMS 546261)
-**Status:** DRAFT v2, 2026-12-10. Supersedes the M6 report and adds the M8 extensions. Every extension was tuned on the validation split and then evaluated once on the held-out test split (`results/extensions_test.jsonl`).
+**Status:** DRAFT v3, 2026-12-15. Adds the `zstd -22` baseline and the attention analysis (§8.4) to v2, which added the M8 extensions. Every extension was tuned on the validation split and then evaluated once on the held-out test split (`results/extensions_test.jsonl`).
 
 ---
 
@@ -17,7 +17,7 @@ at **1.4624 bits per character** (9.66× smaller than the input). That is 38% fe
 `xz -9e` and 28.5% fewer than the best adaptive n-gram, and every file decompresses to an
 identical SHA-256.
 
-This second version adds four extensions: (1) **online learning**, where the transformer
+Four extensions build on this: (1) **online learning**, where the transformer
 keeps training on the text it has already coded and the decoder replays every weight update
 exactly; (2) a **gated product-of-experts mixture** that fixes a gradient error in the
 original mixing rule; (3) **real int8 weights**, making the model 4.03× smaller; and
@@ -29,11 +29,15 @@ they cost 0.21–0.35%. The gated mixture alone is the best held-out model (1.45
 −0.52%), and int8 weights cost only 0.06% extra bits for a 4× smaller model. That cuts the
 size at which the transformer beats `bzip2` from 111.3 MB to 28.7 MB of text.
 
+An analysis of all 16 attention heads (§8.4) finds that most look only a few characters back,
+five track word boundaries more than distance alone explains, and only the first layer's
+query-key products have a clearly reduced effective rank.
+
 ---
 
 ## 1. Problem and motivation
 
-General-purpose compressors (`gzip`, `bzip2`, `xz`) find repetition with fixed rules. They
+General-purpose compressors (`gzip`, `bzip2`, `xz`, `zstd`) find repetition with fixed rules. They
 know nothing about Urdu spelling, morphology, or the two-byte UTF-8 encoding of the Arabic
 script. Shannon's source coding theorem says the best possible average code length equals
 the cross-entropy of the model that predicts the next symbol. An arithmetic coder reaches
@@ -52,9 +56,10 @@ zero-width joiners, and news text mixes in English words and Western digits.
 | 1 | From-scratch arithmetic coder, exactly lossless (SHA-256) | Done; overhead ≤ 0.0006% |
 | 2 | Adaptive PPM-style n-gram model as a classical learned baseline | Done; beats `bzip2`/`xz` |
 | 3 | Small character transformer trained from scratch | Done; 1,840,512 parameters |
-| 4 | Comparison with `gzip`/`bzip2`/`xz` on held-out text (ratio, bpc, speed) | Done |
+| 4 | Comparison with `gzip`/`bzip2`/`xz`/`zstd` on held-out text (ratio, bpc, speed) | Done |
 | 5 | Context-length study (n-gram order 1–6; transformer context 64 vs 256) | Done |
-| — | **Extensions (this version):** online learning, gated mixture, int8 weights, parallel coding, escape-estimator ablation, surprisal visualisation | Done; tuned on validation, evaluated on held-out test |
+| — | **Attention analysis:** entropy, distance, word-boundary and diacritic tracking, query-key effective rank | Done; validation text only |
+| — | **Extensions:** online learning, gated mixture, int8 weights, parallel coding, escape-estimator ablation, surprisal visualisation | Done; tuned on validation, evaluated on held-out test |
 
 Four rules were enforced as **gates** throughout:
 
@@ -144,7 +149,7 @@ input bytes ──► vocab (UTF-8 + surrogateescape) ──► symbol stream
   validation bpc. Compression runs token by token with a KV cache. When the 256-token window
   fills, the cache is refilled with the last 192 tokens.
 
-## 6. Extensions (this version)
+## 6. Extensions
 
 ### 6.1 Online learning (`urducomp/adaptive.py`)
 
@@ -231,12 +236,18 @@ n-gram and where online learning saves bits (built by `scripts/surprisal_map.py`
 | `gzip -9` | 1,090,978 | 4.1302 | 3.4197 | PASS |
 | `bzip2 -9` | 760,027 | 5.9286 | 2.3823 | PASS |
 | `xz -9e` | 752,040 | 5.9916 | 2.3573 | PASS |
+| `zstd -22` | 764,800 | 5.8916 | 2.3973 | PASS |
 | `ngram_k5` (adaptive, no weights) | 662,261 | 6.8039 | 2.0759 | PASS |
 | `ngram_k6` (adaptive, no weights) | 652,201 | 6.9088 | 2.0443 | PASS |
 | `ngram_primed_k5` | 604,113 | 7.4588 | 1.8936 | PASS |
 | `transformer_ctx64` | 509,772 | 8.8391 | 1.5979 | PASS |
 | **`transformer_ctx256`** | **466,543** | **9.6581** | **1.4624** | PASS |
 | `mixture_ctx256` (original scalar rule) | 466,701 | 9.6548 | 1.4629 | PASS |
+
+`zstd -22` is run as `zstd --ultra -22 -T1` (version 1.5.7), because levels above 19 need
+`--ultra` and one thread keeps the output independent of the machine. Even at its highest level
+it is slightly behind `xz -9e` and `bzip2 -9` on this text, and the transformer needs 39.0%
+fewer bits.
 
 ![Held-out bpc comparison](figures/bpc_comparison.png)
 
@@ -248,6 +259,7 @@ Extension rows come from `results/extensions_test.jsonl` and are aggregated in
 | Method | Compressed (B) | bpc | vs. static transformer | `news_1` bpc | `news_2` bpc | `wiki_1` bpc |
 |---|---|---|---|---|---|---|
 | `xz -9e` | 792,356 | 2.4836 | — | 2.5323 | 2.4431 | 2.4995 |
+| `zstd -22` | 805,445 | 2.5247 | — | 2.5634 | 2.4652 | 2.5796 |
 | `ngram_k6` | 677,916 | 2.1249 | — | 2.169 | 2.0829 | 2.1476 |
 | `transformer_ctx256` (static) | 467,283 | 1.4647 | reference | 1.4612 | 1.4527 | 1.4868 |
 | `mixture_ctx256` (original scalar rule) | 467,284 | 1.4647 | 0.0 | 1.4624 | 1.4543 | 1.4831 |
@@ -329,6 +341,80 @@ Transformer context 64 → 256 at the same parameter count: 1.5979 → 1.4624 bp
 ![Transformer context](figures/transformer_ctx_ablation.png)
 ![Training curves](figures/training_curves.png)
 
+### 8.4 What the attention heads do
+
+`scripts/analyze_attention.py` measures all 16 heads of `transformer_ctx256` on the whole
+validation split (1,847,232 query positions, test split never read). Each query sees 192 to 256
+characters, as in streaming compression. Results are in `results/attention_analysis.json`.
+
+**Definitions.**
+
+- *Entropy* is the Shannon entropy of a query's attention weights, averaged over queries. Low
+  means the head focuses on a few characters; attention spread evenly over 256 would give 8 bits.
+- *Mean distance* is the attention-weighted distance back to the attended character.
+- *Lift* tests tracking. A head that only looks at recent characters hits spaces often without
+  knowing what a space is. So we divide the attention a head gives to a kind of character by
+  what it would give if it kept its average distance profile and ignored content. A head that
+  depends on distance alone scores 1. We say a head **tracks** something when its lift is at
+  least 1.5 and the 95% block-bootstrap interval stays above 1; this rule was fixed before any
+  result was seen. Word boundaries are whitespace and punctuation.
+- *Effective rank* is exp(H(p)), where p is the normalised singular values of W_Q·W_Kᵀ. The
+  maximum is 48, the head dimension. The *participation ratio* (Σσ²)²/Σσ⁴ is a stricter version
+  that gives more weight to the large singular values.
+
+| Head | Entropy (bits) | Mean distance (chars) | Any-boundary lift | Nearest-boundary lift | Diacritic lift | Effective rank | Participation ratio |
+|---|---|---|---|---|---|---|---|
+| L0H0 | 1.87 | 4.84 | 1.23 | 1.12 | **1.57** | 26.85 | 9.68 |
+| L0H1 | 1.66 | 13.98 | **1.56** | 1.45 | **3.47** | 24.04 | 6.62 |
+| L0H2 | 1.10 | 3.52 | 1.33 | 1.37 | **1.72** | 24.50 | 6.69 |
+| L0H3 | 1.64 | 5.21 | 0.59 | 0.49 | **1.79** | 24.96 | 6.82 |
+| L1H0 | 2.81 | 6.45 | 1.45 | **1.57** | 1.09 | 42.77 | 25.88 |
+| L1H1 | 2.31 | 7.81 | 0.67 | 0.33 | 1.47 | 43.19 | 28.13 |
+| L1H2 | 2.15 | 5.83 | 0.72 | 0.70 | 1.03 | 42.95 | 29.90 |
+| L1H3 | 1.82 | 4.50 | 0.63 | 0.61 | 0.76 | 42.58 | 25.71 |
+| L2H0 | 6.02 | 69.55 | 1.07 | 1.14 | **1.84** | 38.01 | 19.92 |
+| L2H1 | 4.77 | 25.10 | 1.39 | 1.28 | 1.35 | 41.45 | 22.82 |
+| L2H2 | 2.83 | 9.02 | 1.46 | **1.66** | 0.88 | 44.06 | 30.35 |
+| L2H3 | 3.71 | 11.32 | 1.08 | 0.88 | **1.61** | 43.39 | 26.74 |
+| L3H0 | 2.28 | 8.73 | 0.94 | 0.83 | 1.14 | 44.33 | 31.38 |
+| L3H1 | 4.03 | 23.84 | **1.82** | 0.95 | **1.84** | 43.84 | 29.73 |
+| L3H2 | 3.81 | 21.16 | 1.42 | 0.81 | **1.85** | 43.94 | 29.51 |
+| L3H3 | 2.99 | 13.67 | **1.84** | 1.29 | 0.72 | 43.31 | 29.34 |
+| Random matrices (reference) | — | — | — | — | — | 44.75 | 31.87 |
+
+Bold marks heads that meet the tracking rule.
+
+![Per-head attention statistics](figures/attention_heads.png)
+
+**Findings.**
+
+- **Most heads are local and focused.** Layers 0 and 1 have entropies of 1.10 to 2.81 bits and
+  mostly look 3.5 to 8 characters back, about the length of a word or two. L2H0 is the exception:
+  6.02 bits and a mean distance of 69.55 characters, a broad view of the window. Layers 2 and 3
+  hold all the other long-range heads except L0H1 (13.98).
+- **Five heads track word boundaries.** L0H1, L3H1 and L3H3 favour boundaries in general (lift
+  1.56, 1.82 and 1.84). L1H0 and L2H2 favour the nearest one, the start of the current word (1.57
+  and 1.66). Four heads (L0H3, L1H1, L1H2, L1H3) do the opposite and look at letters instead
+  (0.59 to 0.72). No head tracks the current word as a unit: the largest lift is 1.14.
+- **Eight heads meet the rule for diacritics,** including all of layer 0, with L0H1 strongest
+  (3.47, interval 2.53 to 4.96). This evidence is weaker. The news text has no diacritics at all,
+  so it rests on 2,223 marks in the Wikipedia text, and one text block holds 36% of them. The
+  verdicts do not change when any single block is left out. Diacritics are also rare symbols, so
+  these heads may respond to rare characters in general; we did not separate the two.
+- **Only layer 0 has a reduced query-key rank.** Its heads have effective ranks of 24.04 to
+  26.85 out of 48, and participation ratios of 6.62 to 9.68 against 31.87 for random matrices.
+  Layer 0 sees only the character embedding, so a few directions are enough. In layers 1 to 3
+  the effective rank is 38.01 to 44.33, close to the random reference of 44.75, so these
+  products show little low-rank structure.
+
+![Singular values of the query-key products](figures/attention_qk_spectrum.png)
+
+**Limits.** Attention weights show where a head looks, not how much its output matters for the
+prediction; that would need an ablation of each head. The rank is computed from the raw weights.
+It leaves out LayerNorm scaling and the rotary rotation between query and key; including the
+rotation at distances 1, 8 and 64 lowers no head by more than 4.5
+(`effective_rank_with_rope`).
+
 ## 9. Cost: model size, speed, and a fair comparison
 
 ### 9.1 Counting the model
@@ -378,7 +464,7 @@ measure that combination.
 
 ## 10. Correctness and determinism
 
-- **G1:** 52/52 held-out runs and 55/55 edge-case runs from M5, 12/12 held-out extension runs, cross-process CLI round trips for every extension, 15,000+ Hypothesis cases, and the property tests for chunk splitting all
+- **G1:** 56/56 held-out runs (52 from M5, 4 for `zstd -22`) and 55/55 edge-case runs, 12/12 held-out extension runs, cross-process CLI round trips for every extension, 15,000+ Hypothesis cases, and the property tests for chunk splitting all
   reproduce the input SHA-256.
 - **G2:** zero banned imports inside `urducomp/`. (`scripts/prepare_data.py` uses Python's
   `bz2` to read the Wikipedia dump; that is data preparation, not the codec.)
@@ -387,7 +473,7 @@ measure that combination.
   (`tests/test_extensions.py::test_adaptive_separate_process_decode`).
 - **G4:** `sha256sum -c data/SPLITS.sha256` 10/10 OK. All extension tuning reads only
   `data/processed/val`.
-- **Tests:** 50 tests pass (30 original + 20 for the extensions), 97% line coverage of `urducomp/`, `ruff` clean.
+- **Tests:** 62 tests pass (30 original, 20 for the extensions, 12 for the attention analysis and `zstd` rows), 97% line coverage of `urducomp/`, `ruff` clean.
 
 ## 11. Discussion and limitations
 
@@ -442,6 +528,7 @@ python scripts/quantize_model.py         # int8 checkpoints
 python scripts/ngram_smoothing_ablation.py
 python scripts/benchmark_extensions.py --adapt-lr 3e-5 --mix-lr 0.005 --workers 8
 python scripts/chunked_speed.py
+make attention                           # attention analysis and its figures
 python scripts/summarize_extensions.py && python scripts/plot_extensions.py
 python scripts/surprisal_map.py --adapt-lr 3e-5 && python scripts/build_surprisal_page.py
 ```

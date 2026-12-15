@@ -27,6 +27,15 @@ from urducomp.container import (
 from urducomp.ngram import WittenBellNgramModel
 from urducomp.vocab import Vocab, count_chars_lossless
 
+# Method label -> command. zstd levels above 19 need --ultra; -T1 pins it to one thread so the
+# output does not depend on the machine's core count.
+CLASSICAL: dict[str, tuple[str, ...]] = {
+    "gzip -9": ("gzip", "-9"),
+    "bzip2 -9": ("bzip2", "-9"),
+    "xz -9e": ("xz", "-9e"),
+    "zstd -22": ("zstd", "--ultra", "-22", "-T1", "-q"),
+}
+
 
 def sha256_hex(raw: bytes) -> str:
     """Return hex SHA-256 of bytes."""
@@ -45,15 +54,15 @@ def _worker_measure(args: argparse.Namespace) -> int:
 
     with tempfile.TemporaryDirectory() as td:
         tmp = Path(td)
-        if method in ("gzip -9", "bzip2 -9", "xz -9e"):
-            tool, flag = method.split()
+        if method in CLASSICAL:
+            tool, *flags = CLASSICAL[method]
             exe = shutil.which(tool)
             if exe is None:
                 raise RuntimeError(f"Missing baseline executable: {tool}")
             comp_path = tmp / f"out.{tool}"
             t0 = time.perf_counter()
             comp_proc = subprocess.run(
-                [exe, flag, "-c", str(src_path)], capture_output=True, check=True
+                [exe, *flags, "-c", str(src_path)], capture_output=True, check=True
             )
             comp_sec = max(time.perf_counter() - t0, 1e-9)
             comp_path.write_bytes(comp_proc.stdout)
@@ -207,7 +216,7 @@ def model_size_breakdown(
 ) -> dict[str, int]:
     """Compute exact model storage sizes (fp32, fp16, int8) for fair comparison."""
     vocab_bytes = vocab_path.stat().st_size if vocab_path.is_file() else 0
-    if method in ("gzip -9", "bzip2 -9", "xz -9e") or method.startswith("ngram_k"):
+    if method in CLASSICAL or method.startswith("ngram_k"):
         return {"fp32": 0, "fp16": 0, "int8": 0, "n_params": 0}
     if method == "ngram_primed_k5":
         sz = (primed_model.stat().st_size + vocab_bytes) if primed_model.is_file() else 0
@@ -280,6 +289,16 @@ def compute_fair_comparison(
             }
         )
     return fair_rows
+
+
+def merge_rows(
+    existing: list[dict[str, Any]], new: list[dict[str, Any]], method_order: list[str]
+) -> list[dict[str, Any]]:
+    """Replace or insert rows by (filename, method), keeping every other saved row unchanged."""
+    merged = {(r["filename"], r["method"]): r for r in existing}
+    merged.update({(r["filename"], r["method"]): r for r in new})
+    rank = {m: i for i, m in enumerate(method_order)}
+    return sorted(merged.values(), key=lambda r: (r["filename"], rank.get(r["method"], len(rank))))
 
 
 def run_edge_case_suite(
@@ -358,6 +377,12 @@ def main() -> int:
     parser.add_argument("--skip-transformer", action="store_true")
     parser.add_argument("--include-mixture", action="store_true")
     parser.add_argument("--workers", type=int, default=4)
+    parser.add_argument(
+        "--only-methods",
+        nargs="+",
+        default=None,
+        help="Run only these methods and merge them into the saved rows (skips the edge cases).",
+    )
     parser.add_argument("--worker", action="store_true", help=argparse.SUPPRESS)
     parser.add_argument("--worker-file", type=Path, default=None, help=argparse.SUPPRESS)
     parser.add_argument("--worker-method", type=str, default=None, help=argparse.SUPPRESS)
@@ -371,9 +396,7 @@ def main() -> int:
         raise FileNotFoundError(f"No .txt files found in {args.test_dir}")
 
     methods = [
-        "gzip -9",
-        "bzip2 -9",
-        "xz -9e",
+        *CLASSICAL,
         "ngram_k1",
         "ngram_k2",
         "ngram_k3",
@@ -390,6 +413,13 @@ def main() -> int:
             methods.append("transformer_ctx256")
             if args.include_mixture:
                 methods.append("mixture_ctx256")
+
+    method_order = [*methods]
+    if args.only_methods:
+        unknown = set(args.only_methods) - set(methods)
+        if unknown:
+            parser.error(f"unknown or unavailable methods: {sorted(unknown)}")
+        methods = [m for m in methods if m in args.only_methods]
 
     jobs = [(path, method) for path in test_files for method in methods]
     rows: list[dict[str, Any]] = []
@@ -446,6 +476,9 @@ def main() -> int:
     args.out_dir.mkdir(parents=True, exist_ok=True)
     bench_json = args.out_dir / "benchmark_test.json"
     bench_csv = args.out_dir / "benchmark_test.csv"
+    if args.only_methods and bench_json.is_file():
+        saved = json.loads(bench_json.read_text(encoding="utf-8"))["rows"]
+        rows = merge_rows(saved, rows, method_order)
     bench_json.write_text(
         json.dumps({"timestamp": datetime.now(UTC).isoformat(), "rows": rows}, indent=2) + "\n",
         encoding="utf-8",
@@ -477,6 +510,10 @@ def main() -> int:
     (args.out_dir / "ablations.json").write_text(
         json.dumps(ablations, indent=2) + "\n", encoding="utf-8"
     )
+
+    if args.only_methods:
+        print(f"Merged {', '.join(methods)} into {bench_json}")
+        return 0
 
     edge_rows = run_edge_case_suite(
         args.edge_dir, args.vocab, args.ckpt_64, args.ckpt_256, include_mixture=args.include_mixture
