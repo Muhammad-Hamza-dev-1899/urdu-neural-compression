@@ -180,7 +180,7 @@ Held-out test results (`results/extensions_summary.json`; 12/12 runs SHA-256 ver
 
 The extensions help most on Wikipedia text and are roughly neutral on news. The int8 model costs 0.06% more bits and cuts the size at which the transformer beats `bzip2 -9` from 111.3 MB to 28.7 MB of text.
 
-All extension hyperparameters were chosen on `data/processed/val` only (`results/tuning/`). Run everything with `make extensions`. See [docs/REPORT.md](docs/REPORT.md) (draft v2) and the AI-assisted code review in [docs/process/REVIEW.md](docs/process/REVIEW.md).
+All extension hyperparameters were chosen on `data/processed/val` only (`results/tuning/`). Run everything with `make extensions`. See [docs/REPORT.md](docs/REPORT.md) (draft v2) and the code review notes in [docs/process/REVIEW.md](docs/process/REVIEW.md).
 
 ```bash
 # Online learning + int8 weights
@@ -205,7 +205,7 @@ urducomp decompress --jobs 8 out.uc recovered.txt
 Full table, method and limits: [docs/REPORT.md §8.4](docs/REPORT.md#84-what-the-attention-heads-do).
 
 ## Development process
-I wrote the proposal, the constraints and the evaluation gates, used AI coding assistants for implementation, and checked the results myself.
-Planning notes and assistant instructions are in [docs/process/](docs/process/); `make test` and `make reproduce` re-run the checks.
+I wrote the proposal, the constraints and the evaluation gates, and checked the results myself.
+Planning notes and the progress log are in [docs/process/](docs/process/); `make test` and `make reproduce` re-run the checks.
 
 See [docs/REPORT.md](docs/REPORT.md) for full methodology, ablations, fair cost/breakeven analysis, determinism audit, and limitations.

@@ -76,5 +76,5 @@
 - Author `docs/REPORT.md` covering all proposal sections + ethics note ("compression is not encryption") + programmatic verification script (`scripts/verify_report.py`) checking every number against `results/`.
 
 ### M7: Final Verification (Owners: Lead / Architect, QA Engineer)
-- Perform clean clone verification inside a scratch workspace directory -> fresh venv -> install -> `pytest` -> `make reproduce` -> `scripts/verify_report.py` -> full `gate-audit`.
+- Perform clean clone verification inside a scratch workspace directory -> fresh venv -> install -> `pytest` -> `make reproduce` -> `scripts/verify_report.py` -> full gate audit.
 - Confirm all 4 gates `PASS`, weighted score `>= 90/100`, no criterion `< 50%` of weight, and clean up scratch verification directory.

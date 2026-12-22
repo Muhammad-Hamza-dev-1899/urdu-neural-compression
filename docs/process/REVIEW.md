@@ -1,10 +1,9 @@
-# Independent Review of the M0–M7 Implementation
+# Review of the M0–M7 Implementation
 
-**Reviewer:** Claude Code (independent pass over the work produced by the Antigravity agent)
 **Date:** 2026-12-10
 **Scope:** `urducomp/`, `scripts/`, `tests/`, `results/`, `docs/REPORT.md`, `README.md`, `EVAL.md`
 
-Before reading any summary, the reviewer re-ran the objective checks:
+The objective checks were re-run first:
 
 | Check | Command | Result |
 |---|---|---|

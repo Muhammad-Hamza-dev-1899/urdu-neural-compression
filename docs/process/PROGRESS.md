@@ -23,7 +23,7 @@
   - Verified end-to-end CLI round-trip (`urducomp compress --model ngram --order 5` + `urducomp decompress`, plus `val_wiki.txt`: `2.2651 bpc` vs `bzip2 -9` `2.4932 bpc`), 5,000 Hypothesis binary fuzz cases, and all 11 edge-case files.
 - **Failed / Blockers:** None.
 - **Next 3 Actions:**
-  1. Run `context-sync` and `ml-experiment-runner` pre-flight check (CUDA, RTX 4050 VRAM) + mandatory 1-epoch synchronous smoke test (`scripts/train_transformer.py --smoke-test`).
+  1. Run the pre-flight check (CUDA, RTX 4050 VRAM) + mandatory 1-epoch synchronous smoke test (`scripts/train_transformer.py --smoke-test`).
   2. Train primary character transformer (`ctx=256`, ~1.8–2.5M params) and ablation transformer (`ctx=64`, matched architecture/hyperparameters) on RTX 4050 GPU, selecting best checkpoints strictly by `val_bpc`.
   3. Verify Gate `G3` determinism (`scripts/verify_determinism.py`: 5/5 separate-process decodes + 10,000-position quantized frequency parity) and `>= 5,000` Hypothesis fuzz cases.
 
@@ -37,9 +37,9 @@
   - Verified `44/44` edge-case round-trips (`results/m4_edge_cases.json`), fixed CLI metadata resolution for `mixture` (`urducomp/cli.py`), and confirmed `30 passed` (`96%` coverage) with clean `ruff check` & `ruff format --check`.
 - **Failed / Blockers:** None (Gate `G1` awaits full held-out `test` split round-trip evaluation in M5).
 - **Next 3 Actions:**
-  1. Run `context-sync` + `benchmark-and-report`, ensure `Makefile` matches benchmark CLI flags (`--include-mixture`), and run `scripts/benchmark.py` on held-out `data/processed/test/` + `data/edge_cases/`.
+  1. Ensure `Makefile` matches benchmark CLI flags (`--include-mixture`), and run `scripts/benchmark.py` on held-out `data/processed/test/` + `data/edge_cases/`.
   2. Generate publication plots under `docs/figures/` via `scripts/plot_results.py`.
-  3. Complete M5 `gate-audit` (`G1`–`G4` all PASS) & `milestone-checkpoint` commit.
+  3. Complete the M5 gate audit (`G1`–`G4` all PASS) & milestone commit.
 
 ## M5: Evaluation & Ablation (2026-12-06)
 - **Done:**
@@ -54,7 +54,7 @@
 - **Next 3 Actions:**
   1. Run `scripts/demo.py` end-to-end and verify `SHA-256 match ✔` output.
   2. Author full `README.md` and `docs/REPORT.md` (with proposal sections, ethics/not-encryption note, results/ablation/fair-cost tables, and embedded figures).
-  3. Run `scripts/verify_report.py` (0 numeric mismatches against `results/*.json`) and complete M6 `milestone-checkpoint`.
+  3. Run `scripts/verify_report.py` (0 numeric mismatches against `results/*.json`) and complete the M6 milestone commit.
 
 ## M6: Demo, Docs & Final Report (2026-12-06)
 - **Done:**
@@ -65,7 +65,7 @@
 - **Failed / Blockers:** None.
 - **Next 3 Actions:**
   1. Perform clean-clone verification (`git clone . .verify_clone`) inside workspace, create fresh `.venv`, install `requirements.txt` + package, and run `pytest` and `make reproduce`.
-  2. Independently run full `gate-audit` (`G1`–`G4`), verify `scripts/verify_report.py`, and remove temporary `.verify_clone`.
+  2. Run the full gate audit (`G1`–`G4`), verify `scripts/verify_report.py`, and remove temporary `.verify_clone`.
   3. Record final M7 score (`100/100`, all `4/4` gates PASS) in `EVAL.md` and `PROGRESS.md`, and create final M7 commit.
 
 ## M7: Final Clean-Clone Verification & Audit (2026-12-06)
@@ -77,9 +77,9 @@
 - **Failed / Blockers:** None. Project DONE (`4/4` Gates PASS, `100/100`).
 - **Next 3 Actions:** None — all milestones M0–M7 complete.
 
-## M8: Independent Review & Extensions (2026-12-10)
+## M8: Review & Extensions (2026-12-10)
 - **Done:**
-  - Independent review of M0–M7 ([docs/REVIEW.md](REVIEW.md)): re-ran `pytest` (30 passed, 96%), `ruff`, `sha256sum -c data/SPLITS.sha256` (10/10), banned-import grep (0). 12 findings recorded; key ones: the n-gram escape is PPM-D (`discount=0.5`), not Witten-Bell; the scalar mixture gradient omits the log-partition term; the report's `w = 0.85` and "32-bit flush" are inaccurate; the int8 sizes were projections; cross-machine determinism is not guaranteed.
+  - Review of M0–M7 ([docs/REVIEW.md](REVIEW.md)): re-ran `pytest` (30 passed, 96%), `ruff`, `sha256sum -c data/SPLITS.sha256` (10/10), banned-import grep (0). 12 findings recorded; key ones: the n-gram escape is PPM-D (`discount=0.5`), not Witten-Bell; the scalar mixture gradient omits the log-partition term; the report's `w = 0.85` and "32-bit flush" are inaccurate; the int8 sizes were projections; cross-machine determinism is not guaranteed.
   - Extensions: online-learning transformer (`urducomp/adaptive.py`), gated product-of-experts mixture with the exact gradient (`urducomp/mixture.py`, `mode="gated"`; scalar mode verified byte-identical to M5), per-row int8 weights (`urducomp/quantize.py`; `7,644,421` B -> `1,896,807` B, 4.03x), parallel block coding (`urducomp/parallel.py`, CLI `--chunk-size/--jobs`), picklable predictor specs (`urducomp/factory.py`), interactive surprisal page (`docs/surprisal.html`).
   - Validation-only tuning (`results/tuning/`): selected online Adam lr `3e-5` + gated mixing lr `0.005` -> `1.56175` vs static `1.62558` val bpc (3.93% gain); lr `1e-3` diverges (`2.30584`).
   - Escape ablation (`results/ngram_smoothing_ablation.json`): PPM-D `2.1779` vs Witten-Bell `2.2016` val bpc -> PPM-D kept and now named correctly.
