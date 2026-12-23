@@ -97,8 +97,11 @@ python scripts/build_vocab.py --train-file data/processed/train/train_combined.t
 python scripts/prime_ngram.py --train-file data/processed/train/train_combined.txt --vocab models/vocab.json --out models/ngram_primed_k5.ucng
 
 # GPU training (~49 min for ctx=256 and ~12 min for ctx=64 on RTX 4050)
-python -u scripts/train_transformer.py --ctx 256 --out-ckpt models/transformer_ctx256.pt --history-prefix results/train_ctx256
-python -u scripts/train_transformer.py --ctx 64  --out-ckpt models/transformer_ctx64.pt  --history-prefix results/train_ctx64
+# These flags are the settings of the released models; the script's defaults are different.
+python -u scripts/train_transformer.py --ctx 256 --d-model 192 --d-ff 768 --dropout 0.05 --batch-size 128 --lr 1.5e-3 \
+  --out-ckpt models/transformer_ctx256.pt --history-prefix results/train_ctx256
+python -u scripts/train_transformer.py --ctx 64 --d-model 192 --d-ff 768 --dropout 0.05 --batch-size 128 --lr 1.5e-3 \
+  --out-ckpt models/transformer_ctx64.pt --history-prefix results/train_ctx64
 ```
 
 ### Verify Tests, Lint, Determinism & Full Evaluation Tables

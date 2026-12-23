@@ -114,9 +114,9 @@ article is shared between splits.
 | `test_wiki_1.txt` | 942 | 1,254,898 | 722,897 |
 | `test_combined.txt` (concatenation of the three) | 2,360 | 4,505,928 | 2,552,241 |
 
-The vocabulary has **352 symbols**: `ESCAPE`, `EOF`, and the 350 characters that occur at
-least 500 times in the training split. Any other character, and any invalid UTF-8 byte, is
-coded as `ESCAPE` + length + raw bytes, so every byte string is representable.
+The vocabulary has **352 symbols**: `ESCAPE`, `EOF`, and the 350 most frequent characters of
+the training split (the rarest of them occurs 30 times). Any other character, and any invalid
+UTF-8 byte, is coded as `ESCAPE` + length + raw bytes, so every byte string is representable.
 
 ## 5. System design
 
