@@ -139,6 +139,21 @@ input bytes ──► vocab (UTF-8 + surrogateescape) ──► symbol stream
 - **Container (`urducomp/container.py`).** The header stores the SHA-256 of the model
   (weights + configuration), so a file can never be decoded with the wrong model, and the
   SHA-256 of the input, which is checked after decoding.
+  All integers are big-endian. The fixed part is 83 bytes:
+
+  | Offset | Size (bytes) | Field |
+  |---|---|---|
+  | 0 | 4 | Magic, `URDC` |
+  | 4 | 1 | Format version, `1` |
+  | 5 | 8 | Original length in bytes (uint64) |
+  | 13 | 32 | SHA-256 of the original input |
+  | 45 | 2 | Model ID length (uint16) |
+  | 47 | 32 | Model SHA-256 |
+  | 79 | 4 | Metadata length (uint32) |
+  | 83 | variable | Model ID (UTF-8) |
+  | after the model ID | variable | Metadata (compact JSON, UTF-8) |
+  | after the metadata | rest of file | Compressed payload |
+
 - **Adaptive n-gram (`urducomp/ngram.py`).** PPM with orders 0–6, full symbol exclusion, update
   exclusion, and the PPM-D escape (*d* = 0.5; see §8.3 for why). No training needed: it learns
   while it compresses.
